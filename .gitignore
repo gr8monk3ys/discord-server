@@ -5,3 +5,4 @@ bot/data/*
 !bot/data/qotd.txt
 !bot/data/polls.txt
 .pytest_cache/
+CLAUDE.local.md
