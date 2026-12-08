@@ -26,7 +26,10 @@
       "Read(*.p12)",
       "Read(*.pfx)",
       "Read(credentials.json)",
-      "Read(serviceAccount*.json)"
+      "Read(serviceAccount*.json)",
+      "Read(./server/.env)",
+      "Read(./**/.env)",
+      "Read(./**/.env.local)"
     ]
   }
 }
