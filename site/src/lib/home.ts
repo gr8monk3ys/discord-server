@@ -2,9 +2,19 @@
 // and the Monkey SMP season date (the tests read them from here too).
 import { CANONICAL, SITE_ORIGIN } from "@/lib/site";
 
-export const TITLE = "Chill Gamers · Discord server";
+// The one Person entity all of Lorenzo's sites point at by @id, so search engines and AI
+// assistants connect this server to his other projects.
+const PERSON = {
+  "@type": "Person",
+  "@id": "https://lscaturchio.xyz/#person",
+  name: "Lorenzo Scaturchio",
+  url: "https://lscaturchio.xyz",
+  sameAs: ["https://github.com/gr8monk3ys", "https://linkedin.com/in/lorenzo-scaturchio"],
+};
+
+export const TITLE = "Chill Gamers: a friendly co-op and PvE Discord server";
 export const DESCRIPTION =
-  "A small, friendly Discord server for co-op and PvE games: Risk of Rain 2, Gears of War, Overwatch, Marvel Rivals, Minecraft and a few more. People are mostly in voice in the evenings, US Pacific time.";
+  "A small, friendly Discord server for co-op and PvE games: Risk of Rain 2, Gears of War, Overwatch, Marvel Rivals and Minecraft. Mostly evenings, US Pacific.";
 export const SHARE =
   "A small co-op and PvE Discord server. Risk of Rain 2, Gears of War, Overwatch, Minecraft and a few more, mostly in voice in the evenings, US Pacific time.";
 export const OG_ALT = "Chill gamers. No tryhards, no toxicity. Server banner listing the games we play.";
@@ -24,7 +34,7 @@ export const JSON_LD = {
       logo: `${SITE_ORIGIN}/img/server-icon.png`,
       description:
         "A small, friendly Discord server for co-op and PvE games. People are mostly in voice in the evenings, US Pacific time.",
-      founder: { "@type": "Person", name: "Lorenzo Scaturchio", url: "https://lscaturchio.xyz" },
+      founder: { "@id": PERSON["@id"] },
     },
     {
       "@type": "WebSite",
@@ -34,5 +44,6 @@ export const JSON_LD = {
       inLanguage: "en",
       publisher: { "@id": `${CANONICAL}#org` },
     },
+    PERSON,
   ],
 };

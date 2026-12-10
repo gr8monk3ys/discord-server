@@ -12,13 +12,15 @@ import NotFound, { metadata as notFoundMeta } from "@/app/not-found";
 import Appeal, { metadata as appealMeta } from "@/app/appeal/page";
 import Join, { metadata as joinMeta } from "@/app/join/page";
 import LinkedRolePage from "@/app/linked-role/page";
+import robots from "@/app/robots";
+import sitemap from "@/app/sitemap";
 import { PRIVACY_URL } from "@/components/Footer";
 import { RuleList } from "@/components/Rules";
 import games from "@/data/generated/games.json";
 import rules from "@/data/generated/rules.json";
 import { FIELDS } from "@/lib/appeal-form";
 import { DESCRIPTION, JSON_LD, SEASON_TEXT, SHARE, TITLE } from "@/lib/home";
-import { CANONICAL, INVITE_URL } from "@/lib/site";
+import { AI_CRAWLERS, CANONICAL, INVITE_URL } from "@/lib/site";
 
 const render = (el: unknown) => renderToStaticMarkup(el as ReactElement);
 const unescape = (s: string) =>
@@ -236,20 +238,28 @@ describe("metadata", () => {
     expect(twImage.alt).toBe(ogImage.alt);
     expect(tw.description).toBe(og.description);
     expect(String(og.description).length).toBeLessThanOrEqual(200);
-    expect(TITLE.length).toBeLessThanOrEqual(70);
+    expect(TITLE.length).toBeGreaterThanOrEqual(50);
+    expect(TITLE.length).toBeLessThanOrEqual(60);
     expect(homeMeta.description).toBe(DESCRIPTION);
+    expect(DESCRIPTION.length).toBeGreaterThanOrEqual(120);
+    expect(DESCRIPTION.length).toBeLessThanOrEqual(160);
   });
 
-  test("the JSON-LD is a minimal Organization and WebSite", () => {
+  test("the JSON-LD is a minimal Organization, WebSite and the founder's Person", () => {
     const blocks = [...HOME.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
     expect(blocks).toHaveLength(1);
-    type Node = { "@type": string; url?: string; logo?: string };
+    type Node = { "@type": string; "@id"?: string; url?: string; logo?: string; founder?: { "@id": string } };
     const data = JSON.parse(must(blocks[0]?.[1], "JSON-LD block")) as { "@graph": Node[] };
     expect(data).toEqual(JSON_LD);
     const types = Object.fromEntries(data["@graph"].map((n) => [n["@type"], n]));
-    expect(Object.keys(types).sort()).toEqual(["Organization", "WebSite"]);
+    expect(Object.keys(types).sort()).toEqual(["Organization", "Person", "WebSite"]);
     const site = must(types.WebSite, "WebSite node");
     const org = must(types.Organization, "Organization node");
+    const person = must(types.Person, "Person node");
+    // The one Person entity every one of Lorenzo's sites points at.
+    expect(person["@id"]).toBe("https://lscaturchio.xyz/#person");
+    expect(person.url).toBe("https://lscaturchio.xyz");
+    expect(org.founder).toEqual({ "@id": person["@id"] });
     expect(site.url).toBe(CANONICAL);
     expect(org.url).toBe(CANONICAL);
     expect(org.logo?.startsWith(`${CANONICAL}img/`)).toBe(true);
@@ -263,6 +273,29 @@ describe("metadata", () => {
     expect(joinMeta.robots).toEqual({ index: false, follow: true });
     expect(joinMeta.alternates?.canonical).toBe(CANONICAL);
     expect(homeMeta.robots).toBeUndefined();
+  });
+});
+
+describe("crawlers", () => {
+  test("robots.txt lets search and AI answer bots read the site, not the API, and names the sitemap", () => {
+    const { rules, sitemap: map } = robots();
+    const groups = Array.isArray(rules) ? rules : [rules];
+    expect(groups.map((g) => g.userAgent)).toEqual(["*", AI_CRAWLERS]);
+    for (const g of groups) {
+      expect(g.allow).toBe("/");
+      // A bot that matches a named group ignores "*", so each group carries the Disallow.
+      expect(g.disallow).toEqual(["/api/"]);
+    }
+    for (const bot of ["OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended"]) {
+      expect(AI_CRAWLERS).toContain(bot);
+    }
+    expect(map).toBe(`${CANONICAL}sitemap.xml`);
+  });
+
+  test("the sitemap lists the one indexable page", () => {
+    const entries = sitemap();
+    expect(entries.map((e) => e.url)).toEqual([CANONICAL]);
+    expect(entries[0]?.lastModified).toBeTruthy();
   });
 });
 

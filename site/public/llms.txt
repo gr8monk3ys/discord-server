@@ -1,0 +1,24 @@
+# Chill Gamers
+
+> Chill Gamers is a small, friendly Discord server for co-op and PvE games, run by Lorenzo Scaturchio. Members are mostly in voice in the evenings, US Pacific time. On Discord the server is named "Lorenzo's Server".
+
+## Who it's for
+
+- People who like co-op and PvE games and want a relaxed group to play with. Nobody minds if you're new to a game or bad at it.
+- Games with their own role: Risk of Rain 2, Gears of War, Overwatch, Marvel Rivals, Minecraft, Tabletop Simulator, Wardogs and Apex Legends.
+
+## How it works
+
+- Joining is free. Discord asks you to apply and a moderator approves new members. Then you pick your games and get pings only for those.
+- The Lobby is the open voice room. Saturday nights from 5 PM Pacific are the one scheduled night.
+- `/lfg` finds people for a game. Front Desk, the server's own open-source bot, keeps levels for chat and voice time and coins for name colours.
+- Monkey SMP is the owner's modded Minecraft (Java Edition) server, run alongside the Discord. It takes a paid pass. Details are on its own site.
+
+## Links
+
+- [Home page](https://discord.lscaturchio.xyz/)
+- [Monkey SMP](https://monkeysmp.lscaturchio.xyz)
+- [Privacy policy](https://github.com/gr8monk3ys/discord-server/blob/main/PRIVACY.md)
+- [Source code](https://github.com/gr8monk3ys/discord-server)
+
+Made by Lorenzo Scaturchio (https://lscaturchio.xyz)
