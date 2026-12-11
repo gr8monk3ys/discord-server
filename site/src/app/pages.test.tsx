@@ -19,7 +19,7 @@ import { RuleList } from "@/components/Rules";
 import games from "@/data/generated/games.json";
 import rules from "@/data/generated/rules.json";
 import { FIELDS } from "@/lib/appeal-form";
-import { DESCRIPTION, JSON_LD, SEASON_TEXT, SHARE, TITLE } from "@/lib/home";
+import { DESCRIPTION, JSON_LD, SEASON_START, SEASON_TEXT, SHARE, TITLE } from "@/lib/home";
 import { AI_CRAWLERS, CANONICAL, INVITE_URL } from "@/lib/site";
 
 const render = (el: unknown) => renderToStaticMarkup(el as ReactElement);
@@ -88,7 +88,7 @@ describe("home page: copy", () => {
 
   test("the Monkey SMP season date is in the page before any script runs", () => {
     const smp = section(HOME, "smp");
-    expect(smp).toContain(`data-start="2026-11-08T01:00:00Z">${SEASON_TEXT}</p>`);
+    expect(smp).toContain(`data-start="${SEASON_START}">${SEASON_TEXT}</p>`);
   });
 });
 

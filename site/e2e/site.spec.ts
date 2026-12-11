@@ -132,7 +132,7 @@ test.describe("the home page", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Chill gamers.");
     await expect(page.locator("#rules ol.rules li").first()).toBeVisible();
     await expect(page.locator("#games li").first()).toBeVisible();
-    await expect(page.locator("#season")).toContainText("Season I");
+    await expect(page.locator("#season")).toContainText("Season 1");
     await expect(page.locator("#live")).toBeHidden();
     await expect(page.locator("#now")).toBeHidden();
     await expect(page.locator("[data-theme-toggle]")).toBeHidden(); // a button that would do nothing
