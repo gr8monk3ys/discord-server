@@ -19,7 +19,9 @@ from test_server_scripts import NS, _wave9_guild, _wave9_steps
 
 ROSTER, FORUM, RULES, FAQ = "📝・founding-roster", "🚩・smp-forum", "📜・smp-rules", "❔・smp-faq"
 SMP, CMDS = "⛏️・monkey-smp", "⌨️・smp-commands"
-SMP_CHANNELS = [RULES, FAQ, CMDS, SMP, ROSTER, FORUM]  # the category's order: read first, then talk
+SMP_CHANNELS = [RULES, FAQ, CMDS, SMP, ROSTER, FORUM]  # the public channels: read first, then talk
+BETA = "🧪・smp-beta"  # Season 1's closed beta, last in the category and private to the testers
+BETA_WHO = {"Beta Tester", "Keeper", "Moderator"}
 OPENED_BY_MINECRAFT = [SMP, ROSTER, FORUM, RULES, CMDS, FAQ]
 DISCORD_MAX_SLOWMODE = 21600
 MAX_TAG_NAME = 20
@@ -42,7 +44,7 @@ def minecraft_option():
 def test_monkey_smp_has_its_own_public_category_right_after_the_games():
     cat = smp_category()
     assert cat["name"] == "04 · monkey smp"
-    assert [s["name"] for s in cat["channels"]] == SMP_CHANNELS
+    assert [s["name"] for s in cat["channels"]] == [*SMP_CHANNELS, BETA]
     names = [c["name"] for c in layout.CATEGORIES]
     games = next(c for c in layout.CATEGORIES if any(s["name"] == "⛏️・minecraft" for s in c["channels"]))
     assert names.index(cat["name"]) == names.index(games["name"]) + 1
@@ -559,3 +561,49 @@ def test_each_move_waits_until_the_cache_has_the_channel_in_its_new_category():
         return stale if len(seen) < 3 else moved
     cat.guild = NS(get_channel=get_channel)
     assert asyncio.run(landed(stale, cat)) is moved and len(seen) == 3
+
+
+# ---------------------------------------------------------------- Season 1's closed beta
+def test_the_beta_channel_is_private_to_testers_and_staff_and_carries_its_post():
+    beta = spec(BETA)
+    assert set(beta["private_to"]) == BETA_WHO
+    assert beta.get("type", "text") == "text" and beta["post"] == "smp-beta"
+    assert len(beta["topic"]) <= 1024
+    # Private channels never go in Onboarding or the Monkey SMP group, so nobody else is offered it.
+    lists = [*layout.ONBOARDING_DEFAULT_CHANNELS, *layout.ONBOARDING_EVERYTHING,
+             *(n for g in layout.FOCUS_GROUPS for n in g["channels"]),
+             *(n for p in layout.ONBOARDING_PROMPTS for o in p["options"] for n in o.get("channels", ()))]
+    assert slug(BETA) not in {slug(n) for n in lists}
+
+
+def test_the_beta_tester_role_is_plain_and_public_mode_makes_it():
+    role = next(r for r in layout.ROLES if r["name"] == "Beta Tester")
+    assert not role.get("color") and not role.get("hoist") and not role.get("admin")  # can't pass for staff
+    assert "Beta Tester" in public_mode.BOT_ROLES
+
+
+def test_public_mode_makes_the_beta_role_and_a_hidden_beta_channel_in_one_run():
+    from test_server_scripts import _hidden
+    guild = _wave9_guild()
+    asyncio.run(_wave9_steps(public_mode.PublicMode(guild, apply=True)))
+    assert ("role", "Beta Tester") in {(kind, name) for kind, name, _ in guild.calls}
+    kind, kw = {name: (k, w) for k, name, w in guild.calls if k != "role"}[BETA]
+    ow = kw["overwrites"]
+    assert kind == "text" and _hidden(ow, guild) and ow[guild.me].view_channel is True
+    seen = {target.name for target, o in ow.items() if o.view_channel and target is not guild.me}
+    assert seen == BETA_WHO  # the role made a moment ago in the same run already gets in
+
+
+def test_the_beta_post_fits_and_sends_bugs_and_dupes_to_the_right_place():
+    post = layout.POSTS["smp-beta"]
+    longest = len(re.sub(r"\{[#@][^}]+\}", "x" * LONGEST_MENTION, post["description"]))
+    assert longest <= 4096 and len(post["title"]) <= 256 and len(post["footer"]) <= 2048
+    channels = {slug(s["name"]) for c in layout.CATEGORIES for s in c["channels"]}
+    chans, roles = placeholders(post["description"])
+    assert all(slug(n) in channels for n in chans) and set(roles) <= {r["name"] for r in layout.ROLES}
+    text = post["description"]
+    assert "{#smp-forum}" in text and "Bug" in text  # bugs: the forum's Bug tag
+    assert "{#help}" in text and "dupe" in text.lower()  # dupes: a private ticket, never in public
+    assert "wiped" in text  # nothing carries into Season 1
+    # The beta host isn't bought yet: staff add the address by hand, so no stale one gets pinned.
+    assert "lscaturchio" not in text and "19132" not in text
