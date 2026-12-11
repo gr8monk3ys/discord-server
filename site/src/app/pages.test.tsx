@@ -104,6 +104,19 @@ describe("home page: structure", () => {
     expect(HOME).not.toMatch(/btn-big|btn-small/);
   });
 
+  test("a narrated demo video sits right under the masthead", () => {
+    const s = section(HOME, "demo");
+    expect(s).toMatch(/<div class="ledger-head"><h2>[^<]+<\/h2>/);
+    const video = tag(s, /<video\b[^>]*>/);
+    for (const want of ['src="/videos/chill-gamers-demo.mp4"', 'aria-label="Chill Gamers demo video"', "controls", 'preload="metadata"']) {
+      expect(video, want).toContain(want);
+    }
+    expect(existsSync(path.join(__dirname, "../../public/videos/chill-gamers-demo.mp4"))).toBe(true);
+    const at = HOME.indexOf('<section id="demo"');
+    expect(at).toBeGreaterThan(HOME.indexOf('<section class="hero"'));
+    expect(at).toBeLessThan(HOME.indexOf('<section id="games"'));
+  });
+
   test("the games and rules lists come from the generated data, as text", () => {
     const list = section(HOME, "games");
     const names = [...list.matchAll(/<li class="game"><span>([^<]+)<\/span><\/li>/g)].map((m) => unescape(must(m[1], "game name")));

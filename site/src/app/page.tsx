@@ -134,6 +134,27 @@ export default function Home() {
           </div>
         </section>
 
+        <section id="demo">
+          <Ledger
+            head={
+              <>
+                <h2>A quick look</h2>
+                <p className="blurb">Lorenzo shows what the server is about in 34 seconds. The captions are on the video.</p>
+              </>
+            }
+          >
+            {/* preload="metadata": no poster, so the first frame stands in for one. */}
+            <video
+              src="/videos/chill-gamers-demo.mp4"
+              controls
+              playsInline
+              preload="metadata"
+              aria-label="Chill Gamers demo video"
+              className="aspect-video w-full rounded-[14px] border border-hairline bg-tint"
+            />
+          </Ledger>
+        </section>
+
         <section id="games">
           <Ledger
             head={
