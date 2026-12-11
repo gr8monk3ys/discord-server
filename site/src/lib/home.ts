@@ -9,9 +9,10 @@ export const SHARE =
   "A small co-op and PvE Discord server. Risk of Rain 2, Gears of War, Overwatch, Minecraft and a few more, mostly in voice in the evenings, US Pacific time.";
 export const OG_ALT = "Chill gamers. No tryhards, no toxicity. Server banner listing the games we play.";
 
-// When Monkey SMP Season I opens (Sat 7 Nov 2026, 5 PM Pacific).
-export const SEASON_START = "2026-11-08T01:00:00Z";
-export const SEASON_TEXT = "Season I · Sat\u00a07\u00a0Nov, 5\u00a0PM\u00a0Pacific";
+// When the Monkey SMP relaunch, Season 1, opens (Sat 30 Jan 2027, 5 PM Pacific; LAUNCH_AT in the SMP
+// repo's site/config.json). home.test.ts fails two weeks after this date, so it can't go stale quietly.
+export const SEASON_START = "2027-01-31T01:00:00Z";
+export const SEASON_TEXT = "Season 1 · Sat\u00a030\u00a0Jan, 5\u00a0PM\u00a0Pacific";
 
 export const JSON_LD = {
   "@context": "https://schema.org",

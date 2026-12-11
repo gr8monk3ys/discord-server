@@ -231,7 +231,7 @@ export function seasonLine(startIso: string, base: string, now: number): string 
   if (isNaN(start)) return null;
   const left = start - now;
   const days = Math.floor(left / (24 * HOUR_MS));
-  if (left <= 0) return "Season I is open";
+  if (left <= 0) return base.split(" · ")[0] + " is open";
   if (days >= 2) return days + " days to go\n" + base;
   return null;
 }
