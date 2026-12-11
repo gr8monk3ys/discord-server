@@ -111,14 +111,23 @@ PARKED = frozenset({
 })
 
 
+def _module_names(raw: str) -> set[str]:
+    """Comma-separated short or full names ("ops, cogs.monkey") as extension names."""
+    return {"cogs." + part.strip().removeprefix("cogs.") for part in raw.split(",") if part.strip()}
+
+
 def parked(environ=None) -> frozenset[str]:
-    """The extensions not to load: PARKED, or what PARKED_MODULES names instead."""
+    """The extensions not to load. LOADED_MODULES, when set, names the only ones to load (a second
+    bot, such as the Monkey SMP server's, runs from the same code with its own list); otherwise
+    PARKED, or what PARKED_MODULES names instead."""
     environ = os.environ if environ is None else environ
+    every = {ext for ext, _ in MODULES}
+    if loaded := str(environ.get("LOADED_MODULES") or "").strip():
+        return frozenset(every - _module_names(loaded))
     raw = str(environ.get("PARKED_MODULES") or "").strip()
     if not raw:
         return PARKED
-    names = {"cogs." + part.strip().removeprefix("cogs.") for part in raw.split(",") if part.strip()}
-    return frozenset(names & {ext for ext, _ in MODULES})
+    return frozenset(_module_names(raw) & every)
 
 
 def loaded_modules(environ=None) -> list[tuple[str, set[str]]]:

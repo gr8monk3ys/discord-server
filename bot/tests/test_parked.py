@@ -37,6 +37,27 @@ def test_parked_modules_env_replaces_the_list():
     assert len(main.loaded_modules({"PARKED_MODULES": "none"})) == len(main.MODULES)
 
 
+SMP_PROFILE = "monkey,smpwatch,tebex,community,moderation,utility,selfroles,helpdesk,growth,ops,heartbeat"
+
+
+def test_loaded_modules_env_names_exactly_what_loads_in_build_order():
+    loaded = main.loaded_modules({"LOADED_MODULES": "heartbeat, cogs.ops,monkey, nosuch"})
+    assert [ext for ext, _ in loaded] == ["cogs.ops", "cogs.heartbeat", "cogs.monkey"]
+    # It wins over PARKED_MODULES, and a blank value leaves PARKED_MODULES in charge.
+    assert main.parked({"LOADED_MODULES": "monkey", "PARKED_MODULES": "none"}) == {
+        ext for ext, _ in main.MODULES} - {"cogs.monkey"}
+    assert main.parked({"LOADED_MODULES": " ", "PARKED_MODULES": "none"}) == frozenset()
+
+
+def test_the_monkey_smp_profile_in_smp_env_example_is_real_and_loads_eleven_modules():
+    example = (ROOT / "server" / "smp.env.example").read_text(encoding="utf-8")
+    value = re.search(r"^LOADED_MODULES=(.*)$", example, re.M).group(1)
+    assert value == SMP_PROFILE
+    loaded = [ext for ext, _ in main.loaded_modules({"LOADED_MODULES": value})]
+    assert len(loaded) == 11 == len(value.split(","))
+    assert "cogs.economy" not in loaded and "cogs.sitedata" not in loaded
+
+
 def test_intents_come_from_loaded_modules_only(monkeypatch):
     monkeypatch.setenv("PARKED_MODULES", ",".join(ext for ext, needs in main.MODULES if "presences" in needs))
     assert main.build_intents().presences is False
@@ -113,3 +134,8 @@ def test_no_public_text_names_a_slash_command_of_a_parked_module():
     assert not found, (
         f"these name slash commands that parked modules (bot/main.py PARKED) would register: {found}. "
         "Take the mention out of the text, or un-park the module by deleting its line from PARKED.")
+
+
+def test_the_monkey_smp_bots_secrets_stay_out_of_git_and_the_image():
+    assert "server/smp.env" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert "**/smp.env" in (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
