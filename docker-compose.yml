@@ -39,6 +39,42 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # The Monkey SMP server's own bot: the same image with its own token, server, database and module
+  # list (server/smp.env, from server/smp.env.example). Off unless asked for by its profile:
+  #   docker compose --profile smp up -d --build
+  # It runs on the Minecraft host and shares its network, so RCON (127.0.0.1:25575, never published)
+  # and the status ping reach the server, and it reads the server's logs folder read-only.
+  smp:
+    build: .
+    image: front-desk-bot
+    container_name: monkey-smp-bot
+    profiles: ["smp"]
+    restart: unless-stopped
+    init: true
+    env_file: server/smp.env
+    network_mode: host
+    volumes:
+      - ${SMP_BOT_DATA:-smp-bot-data}:/app/bot/data
+      # The Minecraft server's logs/ folder; MONKEY_LOG_PATH=/minecraft-logs/latest.log in smp.env.
+      - ${SMP_MINECRAFT_LOGS:-smp-no-logs}:/minecraft-logs:ro
+    mem_limit: 512m
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_signal: SIGINT
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 volumes:
   front-desk-data:
   front-desk-no-spotify:
+  smp-bot-data:
+  smp-no-logs:

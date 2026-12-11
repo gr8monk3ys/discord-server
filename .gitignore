@@ -6,3 +6,6 @@ bot/data/*
 !bot/data/polls.txt
 .pytest_cache/
 CLAUDE.local.md
+
+# The Monkey SMP bot's secrets (docker-compose.yml, profile smp)
+server/smp.env
