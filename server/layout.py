@@ -110,6 +110,9 @@ ROLES = [
     {"name": "Game Night", "mentionable": True},  # opt-in: pinged when a game night starts
     {"name": "SMP Ping", "mentionable": True},  # opt-in: pinged when 3+ are on Monkey SMP
     {"name": "SMP Member"},  # holds a Monkey SMP pass; Tebex's bot gives it and takes it back
+    # Monkey SMP Season 1's closed beta: staff give it to the picked testers and take it back after.
+    # No colour or permissions; it only opens #smp-beta.
+    {"name": "Beta Tester"},
     # Level rewards (Front Desk, from XP).
     {"name": "Mythic"}, {"name": "Legend"}, {"name": "Elite"}, {"name": "Veteran"}, {"name": "Regular"},
     # Self-assign: platform, region, play time (#roles panel and Onboarding).
@@ -240,6 +243,12 @@ CATEGORIES = [
                          ("Suggestion", "💡"), ("Bug", "🐛"), ("Trading", "⚖️")],
                 "layout": "list", "sort": "latest_activity",
             },
+            # Season 1's closed beta on the new server: only the testers and staff see it. After the beta,
+            # add it to RETIRED_CHANNELS so public_mode.py moves it into the staff-only archive.
+            {"name": "🧪・smp-beta",
+             "topic": "Monkey SMP Season 1 closed beta, for testers. The address and dates are pinned. "
+                      "Bugs go in #smp-forum with the Bug tag; dupes go in a ticket.",
+             "private_to": ["Beta Tester", "Keeper", "Moderator"], "post": "smp-beta"},
         ],
     },
     {
@@ -549,6 +558,36 @@ POSTS = {
             ]
         ),
         "footer": "FRONT DESK · MONKEY SMP · ROSTER",
+    },
+    # Pinned in #smp-beta. Unlike the season posts it names dates: the channel only lives for the beta.
+    # The address isn't here because the beta host isn't set up yet; staff post it in the channel.
+    "smp-beta": {
+        "title": "Welcome to the Season 1 closed beta",
+        "description": "\n".join(
+            [
+                "Thanks for testing. You're here to help us break Season 1 before it opens.",
+                "",
+                "**When:** the beta runs Monday 18 January to Wednesday 27 January. Season I keeps running "
+                "on the old server until it ends on 23 January.",
+                "**Where:** staff post the beta server's address in this channel when it opens. Java and "
+                "Bedrock both work, no mods.",
+                "**The world is wiped on 27 January.** Nothing you earn carries into Season 1.",
+                "",
+                "**What to test**",
+                "`01`  The shop and auction house: buy, sell, list, bid. Tell us what's too cheap or too "
+                "pricey.",
+                "`02`  Hearts: fight, lose hearts, withdraw them, try a revive.",
+                "`03`  Claims: claim a base with a golden shovel, trust a friend, then try to grief it. You "
+                "shouldn't be able to.",
+                "`04`  Bedrock: join from a phone, tablet or console and check every menu works with taps.",
+                "",
+                "**Reporting**",
+                "Bugs go in {#smp-forum} with the Bug tag: what you did, what happened, Java or Bedrock. "
+                "Found a dupe or an exploit? Open a ticket in {#help} and keep it private, never in public.",
+                "Quick questions and feedback go right here.",
+            ]
+        ),
+        "footer": "FRONT DESK · MONKEY SMP · CLOSED BETA",
     },
 }
 

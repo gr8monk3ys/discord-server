@@ -6,6 +6,13 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Monkey SMP Season 1 closed beta: a plain @Beta Tester role and a private 🧪・smp-beta channel at the
+  end of `04 · monkey smp` (testers and staff only), with a pinned welcome post. `public_mode.py`
+  makes both. `docs/MONKEY_SMP_BETA.md` has the announcement, the sign-up questions and the steps,
+  including archiving the channel after the beta.
+
 ### Changed
 
 - Site: Node is pinned to 24.x (`engines.node` in `site/package.json`, which Vercel follows, and
