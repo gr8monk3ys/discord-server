@@ -1,0 +1,17 @@
+{
+ "games": [
+  {
+   "hours": 76,
+   "name": "Tabletop Simulator"
+  }
+ ],
+ "generated_at": "2026-12-12T05:36:39Z",
+ "hall": {
+  "badges": 36
+ },
+ "members": {
+  "online": 14,
+  "total": 42
+ },
+ "v": 1
+}
