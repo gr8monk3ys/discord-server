@@ -12,7 +12,8 @@ All notable changes to this project are recorded here. The format follows
   `LOADED_MODULES`): it reads the season's published calendar (Season 1's `.ics` in the public
   monkey-smp-server repo, or `SMP_CALENDAR_URL`) every 30 minutes and puts each event in Discord's
   Events list a week ahead, with one line in announcements and no pings, so the Saturday events are
-  announced without anyone posting them (owner, 2026-12-14). `SMP_CALENDAR=off` stops it.
+  announced without anyone posting them (owner, 2026-12-14). A later move, rename or CANCELLED in
+  the calendar edits or cancels the Discord event. `SMP_CALENDAR=off` stops it.
 
 ### Changed
 

@@ -4,8 +4,10 @@ Every 30 minutes the cog reads the published Season calendar (an .ics file, SMP_
 the Season 1 file in the public monkey-smp-server repo). Each event that starts within a week and
 has no Discord event yet becomes one: an external scheduled event at the server address, so members
 can tap Interested and Discord reminds them when it starts. One line in 📣・announcements says it
-is up, with no pings. The calendar's UID and the Discord event's id go in `meta`
-(`smpcalendar:<uid>`), so an event is made once, and one a moderator deletes stays deleted.
+is up, with no pings. Each calendar UID's record goes in `meta` (`smpcalendar:<uid>`: the Discord
+event's id and the time and name it was given), so an event is made once, and one a moderator
+deletes stays deleted. When the calendar later moves or renames an event that hasn't started, the
+Discord event is edited to match; when the calendar marks it CANCELLED, it is cancelled in Discord.
 
 It runs the Discord side only. The game events themselves (King of the Hill, a Supply Drop) still
 need someone in game at the time (monkey-smp-server, docs/relaunch/staff-guide.md).
@@ -93,8 +95,8 @@ class SmpCalendar(commands.Cog):
             self.said.add(key)
             log.warning(text, *args)
 
-    async def made(self, uid: str) -> bool:
-        return await self.db.meta_get(L.KEY_PREFIX + uid) is not None
+    async def made(self, uid: str) -> L.Made | None:
+        return L.load_record(await self.db.meta_get(L.KEY_PREFIX + uid))
 
     async def run_once(self) -> int:
         """Make the due events. Returns how many were made."""
@@ -108,7 +110,15 @@ class SmpCalendar(commands.Cog):
             return 0
         self.said.discard("fetch")
         t = now()
-        made = {e.uid for e in events if await self.made(e.uid)}
+        made: set[str] = set()
+        for ev in events:
+            rec = await self.made(ev.uid)
+            if rec is None:
+                continue
+            made.add(ev.uid)
+            action = L.change(rec, ev, t)
+            if action is not None:
+                await self.follow(guild, rec, ev, action)
         count = 0
         for ev in L.due(events, made, t):
             if not await self.make(guild, ev):
@@ -137,10 +147,33 @@ class SmpCalendar(commands.Cog):
             return False
         self.said.discard("forbidden")
         self.said.discard("http")
-        await self.db.meta_set(L.KEY_PREFIX + ev.uid, event.id)
+        await self.db.meta_set(L.KEY_PREFIX + ev.uid, L.record(event.id, ev))
         log.info("smpcalendar: made %s (%s)", ev.uid, event.id)
         await self.announce(guild, event, ev)
         return True
+
+    async def follow(self, guild, rec: L.Made, ev: L.CalEvent, action: str) -> None:
+        """Bring a made Discord event in line with the calendar: edit it, or cancel it. A Discord
+        event a moderator deleted is left gone; a failure is tried again next check."""
+        event = guild.get_scheduled_event(rec.event_id)
+        if event is None:
+            self.once(f"gone:{ev.uid}", "smpcalendar: the Discord event for %s is gone; not %sing it",
+                      ev.uid, action.removesuffix("e"))
+            return
+        try:
+            if action == "cancel":
+                await event.cancel(reason="Cancelled in the Monkey SMP season calendar")
+            else:
+                await event.edit(name=L.event_name(ev), description=L.event_description(ev),
+                                 start_time=datetime.fromtimestamp(ev.start, timezone.utc),
+                                 end_time=datetime.fromtimestamp(ev.end, timezone.utc),
+                                 reason="Moved in the Monkey SMP season calendar")
+        except discord.HTTPException as exc:
+            self.once(f"{action}:{ev.uid}", "smpcalendar: couldn't %s %s (%s)", action, ev.uid,
+                      type(exc).__name__)
+            return
+        await self.db.meta_set(L.KEY_PREFIX + ev.uid, L.record(rec.event_id, ev, cancelled=action == "cancel"))
+        log.info("smpcalendar: %s %s (%s)", "cancelled" if action == "cancel" else "moved", ev.uid, rec.event_id)
 
     async def announce(self, guild, event, ev: L.CalEvent) -> None:
         channel = config.match_by_name(guild.text_channels, config.ANNOUNCEMENTS_CHANNEL)

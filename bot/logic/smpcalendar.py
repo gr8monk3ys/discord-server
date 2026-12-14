@@ -8,6 +8,7 @@ Interested and Discord reminds them, with nobody having to post it by hand.
 Pure functions only: parsing, which events are due, and the texts. No Discord I/O, no network.
 """
 
+import json
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
@@ -58,6 +59,7 @@ class CalEvent:
     description: str = ""
     location: str = ""
     url: str = ""
+    cancelled: bool = False  # STATUS:CANCELLED: never made; one already in Discord is cancelled there
 
 
 class CalendarError(ValueError):
@@ -99,8 +101,8 @@ def parse_duration(value: str) -> int:
 
 
 def parse(text: str) -> list[CalEvent]:
-    """Every readable VEVENT, soonest first. A VEVENT without a UID, a summary or a UTC start, or one
-    marked CANCELLED, is left out; a calendar with no VCALENDAR at all is an error."""
+    """Every readable VEVENT, soonest first, a CANCELLED one flagged. A VEVENT without a UID, a summary
+    or a UTC start is left out; a calendar with no VCALENDAR at all is an error."""
     lines = unfold(text)
     if not lines or lines[0].strip().upper() != "BEGIN:VCALENDAR":
         raise CalendarError("not an iCalendar file")
@@ -127,7 +129,7 @@ def parse(text: str) -> list[CalEvent]:
 def _event(props: Mapping[str, str]) -> CalEvent | None:
     uid = props.get("UID", "").strip()
     name = unescape(props.get("SUMMARY", "")).strip()
-    if not uid or not name or props.get("STATUS", "").strip().upper() == "CANCELLED":
+    if not uid or not name:
         return None
     try:
         start = parse_time(props.get("DTSTART", ""))
@@ -144,12 +146,54 @@ def _event(props: Mapping[str, str]) -> CalEvent | None:
     return CalEvent(uid=uid, start=start, end=end, name=name,
                     description=unescape(props.get("DESCRIPTION", "")).strip(),
                     location=unescape(props.get("LOCATION", "")).strip(),
-                    url=props.get("URL", "").strip())
+                    url=props.get("URL", "").strip(),
+                    cancelled=props.get("STATUS", "").strip().upper() == "CANCELLED")
 
 
 def due(events: Iterable[CalEvent], made: set[str], now: int, ahead: int = AHEAD) -> list[CalEvent]:
-    """The events to put in Discord now: not made yet, not started, and starting within `ahead`."""
-    return [e for e in events if e.uid not in made and now < e.start <= now + ahead]
+    """The events to put in Discord now: not made yet, not cancelled, not started, and starting within
+    `ahead`."""
+    return [e for e in events if e.uid not in made and not e.cancelled and now < e.start <= now + ahead]
+
+
+# ---------------------------------------------------------------- one made, then changed
+# The calendar can move an event or cancel it after its Discord event exists (the Season 1 file is
+# at SEQUENCE:3). Each made event's record in `meta` keeps what Discord was told, so a change is seen.
+@dataclass(frozen=True)
+class Made:
+    event_id: int
+    start: int
+    end: int
+    name: str
+    cancelled: bool = False
+
+
+def record(event_id: int, ev: CalEvent, cancelled: bool = False) -> str:
+    return json.dumps({"id": event_id, "start": ev.start, "end": ev.end, "name": event_name(ev),
+                       "cancelled": cancelled}, sort_keys=True)
+
+
+def load_record(text: str | None) -> Made | None:
+    """The `meta` value back; None for nothing or something unreadable."""
+    if not text:
+        return None
+    try:
+        d = json.loads(text)
+        return Made(int(d["id"]), int(d["start"]), int(d["end"]), str(d["name"]), bool(d.get("cancelled")))
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def change(made: Made, ev: CalEvent, now: int) -> str | None:
+    """What to do to a Discord event the calendar has changed since: "cancel", "edit" or None. An
+    event that has started, or one already cancelled, is left alone."""
+    if made.cancelled or made.start <= now:
+        return None
+    if ev.cancelled:
+        return "cancel"
+    if (ev.start, ev.end, event_name(ev)) != (made.start, made.end, made.name):
+        return "edit" if ev.start > now else None
+    return None
 
 
 def clip(text: str, limit: int) -> str:

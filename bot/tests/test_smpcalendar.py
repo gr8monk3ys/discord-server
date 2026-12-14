@@ -31,7 +31,8 @@ def utc(*args) -> int:
 
 
 def test_parse_reads_the_published_shape_soonest_first():
-    launch, koth = L.parse(ICS)
+    launch, koth, gone = L.parse(ICS)
+    assert gone.cancelled and not launch.cancelled and not koth.cancelled
     assert launch.uid.startswith("season-1-week-00") and launch.name == "Monkey SMP: Season 1 opens"
     assert (launch.start, launch.end) == (utc(2027, 1, 31, 1), utc(2027, 1, 31, 3))  # DTEND wins
     assert koth.start == utc(2027, 2, 7, 2) and koth.end == koth.start + 3600  # DURATION
@@ -68,7 +69,8 @@ def test_a_backwards_end_becomes_an_hour():
 
 
 def test_due_is_the_next_week_not_made_not_started():
-    launch, koth = L.parse(ICS)
+    launch, koth, gone = L.parse(ICS)
+    assert L.due([gone], set(), gone.start - 60) == []  # a cancelled one is never made
     week_before_launch = launch.start - L.AHEAD
     assert L.due([launch, koth], set(), week_before_launch - 60) == []  # too early
     assert L.due([launch, koth], set(), week_before_launch) == [launch]
@@ -97,3 +99,27 @@ def test_texts_fit_discords_limits():
     assert L.event_location(short) == "Monkey SMP"
     text = L.announce_text("KOTH", "<t:1:F>", "<t:1:R>", "https://discord.com/events/1/2")
     assert "KOTH" in text and "<t:1:F>" in text and "@" not in text
+
+
+def test_a_record_round_trips_and_bad_ones_read_as_none():
+    launch = L.parse(ICS)[0]
+    made = L.load_record(L.record(801, launch))
+    assert made == L.Made(801, launch.start, launch.end, launch.name)
+    assert L.load_record(L.record(801, launch, cancelled=True)).cancelled is True
+    for bad in (None, "", "801", "{", '{"id": 1}'):
+        assert L.load_record(bad) is None
+
+
+def test_change_follows_a_moved_renamed_or_cancelled_event():
+    launch = L.parse(ICS)[0]
+    made = L.load_record(L.record(801, launch))
+    before = launch.start - 3600
+    assert L.change(made, launch, before) is None  # nothing changed
+    moved = L.CalEvent(launch.uid, launch.start + 3600, launch.end + 3600, launch.name)
+    assert L.change(made, moved, before) == "edit"
+    renamed = L.CalEvent(launch.uid, launch.start, launch.end, "Monkey SMP: Season 1 opens late")
+    assert L.change(made, renamed, before) == "edit"
+    gone = L.CalEvent(launch.uid, launch.start, launch.end, launch.name, cancelled=True)
+    assert L.change(made, gone, before) == "cancel"
+    assert L.change(made, moved, launch.start + 1) is None  # it has started: left alone
+    assert L.change(L.load_record(L.record(801, launch, cancelled=True)), gone, before) is None  # once
