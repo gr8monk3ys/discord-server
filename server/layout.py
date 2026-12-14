@@ -243,7 +243,7 @@ CATEGORIES = [
                          ("Suggestion", "💡"), ("Bug", "🐛"), ("Trading", "⚖️")],
                 "layout": "list", "sort": "latest_activity",
             },
-            # Season 1's closed beta on the new server: only the testers and staff see it. After the beta,
+            # Season 1's closed beta, after Season I ends: only the testers and staff see it. After the beta,
             # add it to RETIRED_CHANNELS so public_mode.py moves it into the staff-only archive.
             {"name": "🧪・smp-beta",
              "topic": "Monkey SMP Season 1 closed beta, for testers. The address and dates are pinned. "
@@ -567,11 +567,11 @@ POSTS = {
             [
                 "Thanks for testing. You're here to help us break Season 1 before it opens.",
                 "",
-                "**When:** the beta runs Monday 18 January to Wednesday 27 January. Season I keeps running "
-                "on the old server until it ends on 23 January.",
+                "**When:** the beta runs Monday 25 January to Thursday 28 January, right after Season I ends "
+                "on 23 January.",
                 "**Where:** staff post the beta server's address in this channel when it opens. Java and "
                 "Bedrock both work, no mods.",
-                "**The world is wiped on 27 January.** Nothing you earn carries into Season 1.",
+                "**The world is wiped when the beta ends.** Nothing you earn carries into Season 1.",
                 "",
                 "**What to test**",
                 "`01`  The shop and auction house: buy, sell, list, bid. Tell us what's too cheap or too "

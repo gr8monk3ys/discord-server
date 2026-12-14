@@ -2,8 +2,9 @@
 
 Everything for the closed beta of Monkey SMP's Season 1 relaunch: the announcement to post, the sign-up
 questions, and the steps around them. Season 1 opens **Saturday 30 January 2027, 5 PM Pacific**; the beta runs
-**Monday 18 to Wednesday 27 January** on the new server, while Season I finishes on the old one (it ends
-23 January). The relaunch itself is planned in gr8monk3ys/monkey-smp-server (`docs/relaunch/`, draft PR 225).
+**Monday 25 to Thursday 28 January**, on the same server once Season I has ended (23 January), with a
+whitelist of the testers. The world is wiped for launch on Friday 29 January. The relaunch itself is planned in
+gr8monk3ys/monkey-smp-server (`docs/relaunch/`; the beta dates are from its PR 242).
 
 What `layout.py` adds for it:
 
@@ -20,15 +21,15 @@ What `layout.py` adds for it:
 2. **Make the sign-up form** from the questions below and put its link in the announcement.
 3. **Post the announcement** in 📣・announcements. Suggested image: the relaunch's Discord banner
    (`marketing/discord-server-banner-960x540.png` in the relaunch kit).
-4. **Friday 15 January, sign-ups close.** Pick testers: about half Java and half Bedrock, with some on phones and
-   consoles, and Season I players first. Give each @Beta Tester and DM them that they're in.
+4. **Friday 22 January, sign-ups close.** Pick testers: about half Java and half Bedrock, with some on phones and
+   consoles, and Season I players first. Give each @Beta Tester, add them to the whitelist and DM them that they're in.
 5. **When the beta server is up,** post its Java and Bedrock addresses in 🧪・smp-beta. They aren't in the
    pinned post because the new host isn't bought yet.
-6. **Wednesday 27 January, the beta ends.** Add `🧪・smp-beta` to `RETIRED_CHANNELS` in `layout.py` and run
+6. **Thursday 28 January, the beta ends.** Add `🧪・smp-beta` to `RETIRED_CHANNELS` in `layout.py` and run
    `public_mode.py --apply`: it moves the channel into the staff-only archive. Take @Beta Tester back if you
    like; the role itself can stay.
 
-If beta footage will go into public clips (the relaunch calendar plans beta clips from 20 January), say so in
+If beta footage will go into public clips (the relaunch calendar plans beta clips on 26 and 27 January), say so in
 🧪・smp-beta when testers join.
 
 ## The announcement
@@ -38,7 +39,7 @@ For 📣・announcements. It fits one message (about 1,650 characters). Replace 
 ```
 **@everyone Closed beta: help us break Season 1 before it opens. 🐒**
 
-Season 1 launches **Saturday 30 January, 5 PM Pacific / 8 PM Eastern**. Before that, we need testers on the new server.
+Season 1 launches **Saturday 30 January, 5 PM Pacific / 8 PM Eastern**. Before that, we need testers.
 
 **What's new**
 🪙 **Economy SMP.** Server shop, auction house, player trading. Everyone starts broke.
@@ -48,8 +49,8 @@ Season 1 launches **Saturday 30 January, 5 PM Pacific / 8 PM Eastern**. Before t
 🆓 **Free.** The store is cosmetic only. Nothing you can buy gives an edge.
 
 **Beta dates**
-Monday **18 January** to Wednesday **27 January**. Season I keeps running on the old server until it ends on 23 January, so you can play both.
-The beta world is **wiped on 27 January**. Nothing you earn carries into Season 1.
+Monday **25 January** to Thursday **28 January**, right after Season I ends on 23 January.
+The beta world is **wiped when the beta ends**. Nothing you earn carries into Season 1.
 
 **What testers do**
 🛒 **Shop and auction house:** buy, sell, list, bid. Tell us what's too cheap or too pricey.
@@ -59,8 +60,8 @@ The beta world is **wiped on 27 January**. Nothing you earn carries into Season 
 🐛 **Bugs:** post them in #🚩・smp-forum with the Bug tag. Dupes go in a private ticket in #🆘・help, never in public.
 
 **How to sign up**
-Fill in the form by **Friday 15 January**: [SIGN-UP LINK]
-It takes about two minutes. We'll pick a mix of Java and Bedrock players, and if you're in, you'll get the @Beta Tester role and the address before 18 January.
+Fill in the form by **Friday 22 January**: [SIGN-UP LINK]
+It takes about two minutes. We'll pick a mix of Java and Bedrock players, and if you're in, you'll get the @Beta Tester role and the address before 25 January.
 
 Help us break it now, so it doesn't break on launch night.
 ```
@@ -75,9 +76,9 @@ them. In Google Forms, set "Collect email addresses" to Do not collect.
 
 **Title:** Monkey SMP Season 1: closed beta sign-up
 
-**Description:** The closed beta runs Monday 18 January to Wednesday 27 January on the new server. The beta
-world is wiped on 27 January, so nothing carries into Season 1. Sign-ups close Friday 15 January. If you're
-picked, you'll get a DM on Discord before 18 January.
+**Description:** The closed beta runs Monday 25 January to Thursday 28 January, right after Season I ends.
+The beta world is wiped when it ends, so nothing carries into Season 1. Sign-ups close Friday 22 January. If
+you're picked, you'll get a DM on Discord before 25 January.
 
 1. **What's your Discord username?** Short answer, required. Your username, not your display name, so we can DM
    you.
@@ -99,8 +100,8 @@ picked, you'll get a DM on Discord before 18 January.
 9. **Do you make Minecraft videos or stream?** Short answer, optional. Paste your channel link. Not needed to
    get in.
 10. **Anything else we should know?** Paragraph, optional.
-11. **Beta agreement.** Checkbox, required: I understand the beta world is wiped on 27 January, and I'll report
+11. **Beta agreement.** Checkbox, required: I understand the beta world is wiped when the beta ends, and I'll report
     bugs in #smp-forum and any dupe privately in a ticket.
 
 **Confirmation message:** Thanks! If you're picked, you'll get a Discord DM and the @Beta Tester role before
-18 January. Keep your DMs open to members of this server.
+25 January. Keep your DMs open to members of this server.
