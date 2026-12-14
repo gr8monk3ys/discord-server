@@ -31,7 +31,7 @@ The same text as the server description in `server/layout.py` (`PUBLIC`).
 A small, friendly co-op and PvE server. Risk of Rain 2, Gears of War, Overwatch, Minecraft. Evenings, Pacific time.
 ```
 
-## Long description (1,001 characters, fits discord.me's 1,025 limit)
+## Long description (993 characters, fits discord.me's 1,025 limit)
 
 Plain text with no markdown and no emoji, so it reads the same on every site. The first
 paragraph stands on its own, because Disboard shows it as the summary. Since 2026-12-14 it names
@@ -45,7 +45,7 @@ What we play: Risk of Rain 2, Gears of War, Overwatch, Marvel Rivals, Apex Legen
 
 When: Saturdays from 5 PM Pacific in the Lobby there is a game night. The bot puts it on the Events list on Thursday, for the game people played most that week. Nobody hosts it: whoever comes plays. Other evenings, US Pacific time, people are in voice when they are free, so some nights are quiet. If someone is in the Lobby, join them.
 
-What to expect: one channel for game talk and one voice Lobby, so you always know where people are. Post in lfg when you want a squad. The owner also runs a Minecraft server, Monkey SMP: monkeysmp.lscaturchio.xyz.
+What to expect: one channel for game talk and one voice Lobby, so you always know where people are. Post in lfg when you want a squad. The owner also runs a Minecraft server, Monkey SMP: playmonkeysmp.com.
 
 The rules are short: be decent, play fair, keep ads and NSFW out. Say hi in general.
 
