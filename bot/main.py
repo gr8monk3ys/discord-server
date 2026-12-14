@@ -39,7 +39,7 @@ MODULES = [
     ("cogs.economy", {"message_content"}),  # coins: /daily, /balance, /give, /coinflip, /richest
     ("cogs.games", set()),  # /slots, /blackjack, /trivia, /predict
     ("cogs.shop", {"members"}),  # /shop, /buy, /season
-    ("cogs.engagement", {"members", "message_content"}),  # QOTD, daily poll, counting, birthdays, auto game night (AUTO_GAMENIGHT=on)
+    ("cogs.engagement", {"members", "message_content"}),  # QOTD, daily poll, counting, birthdays, auto game night Saturdays (AUTO_GAMENIGHT=off stops it)
     ("cogs.moderation", {"members", "message_content"}),  # /warn /timeout /cases /purge, anti-spam, anti-raid
     ("cogs.ops", set()),  # backups, health alerts, config drift, /status
     ("cogs.utility", {"presences"}),  # /remind, /afk, suggestions, stat channels, tickets

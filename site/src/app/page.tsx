@@ -218,8 +218,8 @@ export default function Home() {
               <>
                 <h2>A normal week</h2>
                 <p className="blurb">
-                  Times are US Pacific. Evenings are when people play, and Saturday is the one fixed night. Thursday&apos;s
-                  row is what Front Desk, the bot, posts.
+                  Times are US Pacific. Evenings are when people play, and Saturday is the one fixed night. Front Desk, the
+                  bot, sets up Thursday&apos;s and Saturday&apos;s rows.
                 </p>
               </>
             }
@@ -247,8 +247,9 @@ export default function Home() {
                 <div>
                   <h3 className="card-title">Saturday night</h3>
                   <p>
-                    Saturdays from 5 PM Pacific in the Lobby. Lorenzo, who runs the server, is in the voice room and plays
-                    whatever people bring. Come when you can.
+                    Saturdays from 5 PM Pacific in the Lobby. On Thursday Front Desk puts it in the server&apos;s Events
+                    list, for the game people played most that week; tap Interested for a reminder. Nobody hosts it:
+                    whoever comes plays.
                   </p>
                 </div>
               </li>

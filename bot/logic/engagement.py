@@ -6,7 +6,7 @@
 - Question and poll banks: loading, validating and picking with no repeats until exhausted.
 - Counting: what a message in the counting channel does to the count.
 - Birthdays: validation, Feb 29 handling, who is celebrated on a day, the next few.
-- Auto game night: the Friday-evening window and which game to pick.
+- Auto game night: the Saturday-evening window and which game to pick.
 """
 
 import random
@@ -226,18 +226,24 @@ def upcoming(rows: Iterable[tuple[int, int, int]], today: date, n: int = 5) -> l
 
 
 # ---------------------------------------------------------------- auto game night
-GAMENIGHT_HOUR = 21  # Friday 21:00 local
-EVENING_FROM = time(17, 0)  # a game night "that Friday evening" starts between 17:00 Friday
-EVENING_UNTIL = time(3, 0)  # and 03:00 Saturday
+# Saturday is the server's one fixed night (the site's "A normal week"). The bot makes the event on
+# Thursday, so it is in the Events list two days ahead, and nobody has to host it.
+GAMENIGHT_DAYS_AHEAD = 2  # Thursday's job makes Saturday's event
+GAMENIGHT_HOUR = 17  # Saturday 17:00 local
+EVENING_FROM = time(17, 0)  # a game night "that Saturday evening" starts between 17:00 Saturday
+EVENING_UNTIL = time(3, 0)  # and 03:00 Sunday
 TOO_LATE = 30 * 60  # don't create the event less than this long before it starts
 
 
-def friday_evening(friday: date, tz: tzinfo) -> tuple[int, int, int]:
-    """(evening_start, evening_end, gamenight_start) as unix seconds for that local Friday."""
+def game_night_evening(job_day: date, tz: tzinfo) -> tuple[int, int, int]:
+    """(evening_start, evening_end, gamenight_start) as unix seconds for the Saturday that the
+    Thursday `job_day` makes the event for."""
+    day = job_day + timedelta(days=GAMENIGHT_DAYS_AHEAD)
+
     def at(d: date, t: time) -> int:
         return int(datetime.combine(d, t, tzinfo=tz).timestamp())
-    return (at(friday, EVENING_FROM), at(friday + timedelta(days=1), EVENING_UNTIL),
-            at(friday, time(GAMENIGHT_HOUR, 0)))
+    return (at(day, EVENING_FROM), at(day + timedelta(days=1), EVENING_UNTIL),
+            at(day, time(GAMENIGHT_HOUR, 0)))
 
 
 def game_for(name: str, games: Iterable[config.Game] = config.GAMES) -> config.Game | None:

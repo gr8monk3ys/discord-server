@@ -237,11 +237,11 @@ def test_birthday_text():
 
 
 # ---------------------------------------------------------------- auto game night
-def test_friday_evening_window():
-    start, end, gn = E.friday_evening(date(2026, 10, 9), LA)
-    assert start == local(2026, 10, 9, 17)
-    assert end == local(2026, 10, 10, 3)
-    assert gn == local(2026, 10, 9, 21)
+def test_game_night_is_the_saturday_after_thursdays_job():
+    start, end, gn = E.game_night_evening(date(2026, 10, 8), LA)  # a Thursday
+    assert start == local(2026, 10, 10, 17)
+    assert end == local(2026, 10, 11, 3)
+    assert gn == local(2026, 10, 10, 17)
 
 
 @pytest.mark.parametrize("name,role", [

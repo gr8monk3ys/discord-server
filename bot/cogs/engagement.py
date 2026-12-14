@@ -11,10 +11,11 @@
 - 🔢・counting: only the next plain integer counts and nobody counts twice in a row. ✅ on a
   good count; ❌, a reset and a short note on a bad one. The best run is kept, and the
   Counting Champ role goes to whoever counted most in it.
-- Weekly auto game night, off unless AUTO_GAMENIGHT=on (nobody hosted the ones it made): Fridays
-  at 12:00 local, if nobody has a game night that Friday evening, the bot creates a 21:00 event in
-  the Lobby for the most played server game of the past 7 days (or Anything). It is a normal
-  `gamenights` row, so cogs/events.py reminds people.
+- Weekly auto game night, on unless AUTO_GAMENIGHT=off: Thursdays at 12:00 local, if nobody has a
+  game night that Saturday evening, the bot creates a Saturday 17:00 event in the Lobby (the
+  server's one fixed night) for the most played server game of the past 7 days (or Anything).
+  Nobody hosts it: whoever comes plays. It is a normal `gamenights` row, so cogs/events.py
+  reminds people.
 - Birthdays: /birthday set|remove|list. 09:00 local: a shout-out in 💬・general, the Birthday
   role for 24 h and 250 coins (ref bday:<year>:<user>).
 
@@ -51,7 +52,7 @@ NO_PINGS = discord.AllowedMentions.none()
 QOTD_JOB = Daily("qotd", 12, 0)
 POLL_JOB = Daily("thisorthat", 18, 0)
 BIRTHDAY_JOB = Daily("birthdays", 9, 0)
-GAMENIGHT_JOB = Weekly("autogamenight", weekday=4, hour=12, minute=0)  # Fridays 12:00 local
+GAMENIGHT_JOB = Weekly("autogamenight", weekday=3, hour=12, minute=0)  # Thursdays 12:00 local, for Saturday
 POLL_HOURS = 24
 POLL_QUESTION = "This or that?"
 BIRTHDAY_COINS = 250
@@ -149,7 +150,7 @@ class Engagement(commands.Cog):
         await jobs.run_due(self.db, job, self.tz, now, action, E.plan_daily)
 
     async def run_gamenight(self) -> None:
-        if not config.switched_on("AUTO_GAMENIGHT"):
+        if not config.auto_gamenight_enabled():
             return
         await jobs.run_due(self.db, GAMENIGHT_JOB, self.tz, now, self.auto_gamenight)
 
@@ -425,8 +426,8 @@ class Engagement(commands.Cog):
         guild = self.guild()
         if guild is None:
             return False
-        friday = datetime.fromtimestamp(period.scheduled_at, self.tz).date()
-        ev_start, ev_end, start = E.friday_evening(friday, self.tz)
+        job_day = datetime.fromtimestamp(period.scheduled_at, self.tz).date()
+        ev_start, ev_end, start = E.game_night_evening(job_day, self.tz)
         if now() > start - E.TOO_LATE:
             log.info("auto game night %s: too late to create it", period.key)
             return True
@@ -444,7 +445,7 @@ class Engagement(commands.Cog):
             return True
         g = await self.top_game(period.window_start, period.window_end)
         when = datetime.fromtimestamp(start, timezone.utc)
-        description = ("The weekly community game night. "
+        description = ("The weekly Saturday game night. Nobody hosts it: whoever comes plays. "
                        + (f"{g.role} got the most play time on the server this week, so that's the pick. "
                           if g else "Bring whatever you're playing. ")
                        + "Tap Interested for a reminder, and hop in the Lobby.")
@@ -498,7 +499,7 @@ class Engagement(commands.Cog):
         channel = channel or config.match_by_name(guild.text_channels, config.GAMING_CHANNEL)
         if channel is None:
             return
-        text = (f"🎮 **{event.name}** tonight {discord.utils.format_dt(when, 't')} "
+        text = (f"🎮 **{event.name}** {discord.utils.format_dt(when, 'F')} "
                 f"({discord.utils.format_dt(when, 'R')}) in {voice.mention}. Everyone's welcome. "
                 f"Tap Interested for a reminder: {event.url}")
         try:

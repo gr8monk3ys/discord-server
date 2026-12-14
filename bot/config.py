@@ -246,12 +246,20 @@ def appeal_settings(env=None) -> AppealSettings | None:
 
 
 # Scheduled posts that stay off unless server/.env switches them on (NAME=on), because on a server
-# of about ten active people each one talked to nobody. AUTO_GAMENIGHT: Friday's game night event
-# (cogs/engagement.py). WEEKLY_MVP: Sunday's MVP post and its coins (cogs/stats.py). The Town Hall
-# has its own setting, TOWNHALL_TIME (cogs/events.py), which is also off while unset.
+# of about ten active people each one talked to nobody. WEEKLY_MVP: Sunday's MVP post and its coins
+# (cogs/stats.py). The Town Hall has its own setting, TOWNHALL_TIME (cogs/events.py), which is also
+# off while unset.
 def switched_on(name: str, environ=None) -> bool:
     environ = os.environ if environ is None else environ
     return str(environ.get(name) or "").strip().lower() in {"on", "1", "true", "yes"}
+
+
+# Saturday's auto game night (cogs/engagement.py), made on Thursday: the server's one fixed night,
+# with nobody hosting it (owner, 2026-12-14: he won't be there to run things). On unless
+# AUTO_GAMENIGHT=off.
+def auto_gamenight_enabled(environ=None) -> bool:
+    environ = os.environ if environ is None else environ
+    return str(environ.get("AUTO_GAMENIGHT") or "on").strip().lower() not in {"off", "0", "false", "no"}
 
 
 # Tonight (cogs/tonight.py): one line in general while people are in voice. TONIGHT=off turns it off.

@@ -188,7 +188,7 @@ day-to-day attention. Design and history:
 | Economy | `/daily`, `/balance`, `/give` (accounts 30+ days old), `/coinflip`, `/richest`; coins for voice, chat, clips, squads |
 | Games | `/slots`, `/blackjack`, `/trivia`, `/predict` |
 | Shop and seasons | `/shop`, `/buy` (colour role, Hype, shoutout), `/season`; monthly champions |
-| Engagement | question of the day 12:00 and this-or-that poll 18:00 (each pauses while nobody answers it: see Quiet rooms), 🔢・counting, auto game night Fridays (off unless `AUTO_GAMENIGHT=on`), `/birthday` |
+| Engagement | question of the day 12:00 and this-or-that poll 18:00 (each pauses while nobody answers it: see Quiet rooms), 🔢・counting, auto game night Saturdays 17:00 in the Lobby, made on Thursday for the week's most-played game, with nobody hosting (`AUTO_GAMENIGHT=off` stops it), `/birthday` |
 | Moderation | `/warn`, `/timeout`, `/untimeout`, `/cases`, `/purge` (shown only to members with Timeout Members, like `/xp` and `/suggestion`); `/ban` (staff who also hold Ban Members; DMs the reason first, plus the appeal code when appeals are set up; one line in 📋・mod-log per ban); `/purge` refuses 📋・mod-log, 🔒・appeals and their threads; auto-escalation, anti-spam, anti-raid (each account counts once however often it rejoins, and accounts that set off a raid count single, not double, for 24 hours) |
 | Operations | daily DB backup 04:00, error alerts, back-online note, weekly config drift check, `/status`; permission self-check a minute after start and daily at 09:00 (every channel, permission and role the loaded modules need, plus Administrator on the bot or on a role below a Manage Roles bot: one mod-log note when something is missing, one when it is fixed, and a line in `/status`) |
 | Utility | `/remind`, `/reminders`, `/afk`, suggestion voting, member/online stat channels, tickets in 🆘・help |
@@ -300,10 +300,11 @@ not load it: no commands, no buttons, no scheduled posts. Its tables and data st
 the modules a member has to start that nobody had used by 2026-11-09, and since 2026-11-17 four
 that posted on a timer to about ten active people: houses (the House Cup), clips (the
 clip-of-the-week poll), vibes (chat revival and member of the month; join anniversaries and
-booster thanks go with it) and game news. The feature table above still describes them. Three
+booster thanks go with it) and game news. The feature table above still describes them. Two
 scheduled posts inside modules that stay loaded are off until `server/.env` switches them on:
-`AUTO_GAMENIGHT=on` (Friday's game night event), `WEEKLY_MVP=on` (Sunday's MVP) and
-`TOWNHALL_TIME=12:00` (the monthly Town Hall). `bot/tests/test_parked.py` fails when the site,
+`WEEKLY_MVP=on` (Sunday's MVP) and `TOWNHALL_TIME=12:00` (the monthly Town Hall). Saturday's
+auto game night is on since 2026-12-14, when the owner said he won't be there to host:
+`AUTO_GAMENIGHT=off` stops it. `bot/tests/test_parked.py` fails when the site,
 `docs/LISTING.md` or the text `server/layout.py` puts in Discord names a slash command of a
 parked module. To bring one back, delete its line from `PARKED` and restart the bot, or set
 `PARKED_MODULES` in `server/.env` to the comma-separated short names that should stay parked
