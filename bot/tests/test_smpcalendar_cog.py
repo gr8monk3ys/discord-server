@@ -142,3 +142,30 @@ def test_no_announcements_channel_still_makes_the_event(monkeypatch):
 def test_off_runs_nothing():
     cog = SmpCalendar(SimpleNamespace(), environ={"SMP_CALENDAR": "off"}, fetch=None)
     assert cog.settings.enabled is False
+
+
+class ChunkedStream:
+    """aiohttp's StreamReader as it delivers a body split over several network chunks."""
+
+    def __init__(self, chunks):
+        self.chunks = chunks
+
+    async def iter_chunked(self, n):
+        for chunk in self.chunks:
+            yield chunk
+
+
+def test_a_calendar_split_over_chunks_is_read_whole():
+    raw = ICS.encode()
+    chunks = [raw[i:i + 100] for i in range(0, len(raw), 100)]
+    body = run(cogmod.read_capped(ChunkedStream(chunks)))
+    assert body == raw and len(L.parse(body.decode())) == 2
+
+
+def test_a_calendar_over_the_limit_is_refused():
+    try:
+        run(cogmod.read_capped(ChunkedStream([b"x" * 60, b"x" * 60]), limit=100))
+    except L.CalendarError as exc:
+        assert "too big" in str(exc)
+    else:
+        raise AssertionError("an oversized calendar was accepted")

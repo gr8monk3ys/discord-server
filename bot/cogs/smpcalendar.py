@@ -40,6 +40,17 @@ def now() -> int:
     return int(time.time())
 
 
+async def read_capped(stream, limit: int = L.MAX_BYTES) -> bytes:
+    """The whole body, chunk by chunk to the end (one read(n) returns only what has arrived so far, so
+    a body split over several chunks would lose its later events). Refuses one over `limit` bytes."""
+    body = bytearray()
+    async for chunk in stream.iter_chunked(64 * 1024):
+        body += chunk
+        if len(body) > limit:
+            raise L.CalendarError("calendar too big")
+    return bytes(body)
+
+
 async def fetch_calendar(url: str) -> str:
     """The calendar's text, at most L.MAX_BYTES. Raises L.CalendarError on any failure."""
     timeout = aiohttp.ClientTimeout(total=FETCH_TIMEOUT)
@@ -48,11 +59,9 @@ async def fetch_calendar(url: str) -> str:
             async with session.get(url) as resp:
                 if resp.status != 200:
                     raise L.CalendarError(f"HTTP {resp.status}")
-                body = await resp.content.read(L.MAX_BYTES + 1)
+                body = await read_capped(resp.content)
     except (aiohttp.ClientError, TimeoutError) as exc:
         raise L.CalendarError(type(exc).__name__) from exc
-    if len(body) > L.MAX_BYTES:
-        raise L.CalendarError("calendar too big")
     return body.decode("utf-8", errors="replace")
 
 
