@@ -308,7 +308,11 @@ def test_guild_problems_and_the_create_events_hint():
     assert {n.perm for n in ops.GUILD_NEEDS} >= {"manage_roles", "manage_channels", "manage_events",
                                                  "create_events", "moderate_members"}
     (p,) = ops.guild_problems(everything - {"create_events"})
-    assert p.where == ops.SERVER and p.text.startswith("missing Create Events (engagement, events, tournaments)")
+    assert p.where == ops.SERVER and p.text.startswith(
+        "missing Create Events (engagement, events, smpcalendar, tournaments)")
+    # the Monkey SMP bot loads only the calendar of the event makers, and it needs Create Events too
+    (p,) = ops.guild_problems(everything - {"create_events"}, loaded={"smpcalendar", "monkey"})
+    assert p.text.startswith("missing Create Events (smpcalendar)")
     assert "Server Settings -> Roles -> Front Desk -> turn on Create Events" in p.text
     assert ops.guild_problems(everything - {"create_events"}, loaded={"moderation", "lfg"}) == []
     assert ops.guild_problems(set(), loaded={"moderation"}) == [

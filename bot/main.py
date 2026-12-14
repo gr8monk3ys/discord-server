@@ -82,6 +82,7 @@ MODULES = [
     ("cogs.tebex", set()),  # Tebex webhook receiver: "pass ending" alerts in mod (off without TEBEX_WEBHOOK_SECRET)
     ("cogs.referral", set()),  # /referral codes; a Tebex purchase carrying one unlocks a wardrobe skin (off without REFERRALS=on)
     ("cogs.botm", {"members"}),  # /botm award: Base of the Month role and announcement (staff)
+    ("cogs.smpcalendar", set()),  # Monkey SMP season calendar -> Discord events a week ahead (SMP_CALENDAR=off)
 ]
 
 # Modules that stay in the repo but are not loaded: their commands, buttons and scheduled posts are
@@ -108,6 +109,7 @@ PARKED = frozenset({
     "cogs.clips",  # Sunday's clip-of-the-week poll and role
     "cogs.vibes",  # chat revival, member of the month; join anniversaries and booster thanks go with it
     "cogs.news",  # game news; with one #gaming channel every game's feed would land in it
+    "cogs.smpcalendar",  # Monkey SMP's season events: only the Monkey SMP bot loads it (server/smp.env.example)
 })
 
 

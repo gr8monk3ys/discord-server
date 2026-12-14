@@ -37,7 +37,7 @@ def test_parked_modules_env_replaces_the_list():
     assert len(main.loaded_modules({"PARKED_MODULES": "none"})) == len(main.MODULES)
 
 
-SMP_PROFILE = "monkey,smpwatch,tebex,community,moderation,utility,selfroles,helpdesk,growth,ops,heartbeat"
+SMP_PROFILE = "monkey,smpwatch,tebex,community,moderation,utility,selfroles,helpdesk,growth,ops,heartbeat,smpcalendar"
 
 
 def test_loaded_modules_env_names_exactly_what_loads_in_build_order():
@@ -49,12 +49,13 @@ def test_loaded_modules_env_names_exactly_what_loads_in_build_order():
     assert main.parked({"LOADED_MODULES": " ", "PARKED_MODULES": "none"}) == frozenset()
 
 
-def test_the_monkey_smp_profile_in_smp_env_example_is_real_and_loads_eleven_modules():
+def test_the_monkey_smp_profile_in_smp_env_example_is_real_and_loads_twelve_modules():
     example = (ROOT / "server" / "smp.env.example").read_text(encoding="utf-8")
     value = re.search(r"^LOADED_MODULES=(.*)$", example, re.M).group(1)
     assert value == SMP_PROFILE
     loaded = [ext for ext, _ in main.loaded_modules({"LOADED_MODULES": value})]
-    assert len(loaded) == 11 == len(value.split(","))
+    assert len(loaded) == 12 == len(value.split(","))
+    assert "cogs.smpcalendar" in loaded and "cogs.smpcalendar" in main.PARKED  # Front Desk never loads it
     assert "cogs.economy" not in loaded and "cogs.sitedata" not in loaded
 
 
