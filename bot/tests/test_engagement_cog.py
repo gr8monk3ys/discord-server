@@ -297,7 +297,7 @@ def with_env(fn, monkeypatch, questions=QUESTIONS, pairs=PAIRS):
         env = Env(db, guild, bot, cog)
         monkeypatch.setattr(cogmod, "now", lambda: env.t)
         monkeypatch.delenv("QUIET", raising=False)
-        monkeypatch.setenv("AUTO_GAMENIGHT", "on")  # off by default; test_auto_gamenight_is_off_unless_switched_on
+        monkeypatch.delenv("AUTO_GAMENIGHT", raising=False)  # on by default; test_auto_gamenight_is_off_when_switched_off
         try:
             await fn(env)
         finally:
@@ -558,7 +558,7 @@ def test_informational_posts_ignore_the_quiet_rule(monkeypatch):
         general = len(env.guild.general.sent)
         assert len(env.notes()) == 2 and set(asked) == {"qotd", "thisorthat"}
 
-        await env.tick(ts(2026, 10, 9, 12, 0))  # a Friday: the birthday and the auto game night
+        await env.tick(ts(2026, 10, 9, 12, 0))  # the birthday (Thursday's tick already made the game night)
         new = env.guild.general.sent[general:]
         assert len(new) == 1 and "Happy birthday" in new[0].content
         assert len(env.guild.created) == 1 and len(env.guild.gaming.sent) == 1
@@ -825,11 +825,11 @@ async def add_game_time(env, uid, game, start, hours):
                          (uid, game, start, start + int(hours * HOUR)))
 
 
-def test_auto_gamenight_is_off_unless_switched_on(monkeypatch):
+def test_auto_gamenight_is_off_when_switched_off(monkeypatch):
     async def go(env):
-        monkeypatch.delenv("AUTO_GAMENIGHT")
+        monkeypatch.setenv("AUTO_GAMENIGHT", "off")
         await env.tick(ts(2026, 10, 2, 13))
-        await env.tick(ts(2026, 10, 9, 12, 0))
+        await env.tick(ts(2026, 10, 8, 12, 0))
         assert env.guild.created == []
         assert not await env.db.fetchall("SELECT 1 FROM jobs WHERE key LIKE 'autogamenight:%'")
     with_env(go, monkeypatch)
@@ -837,23 +837,24 @@ def test_auto_gamenight_is_off_unless_switched_on(monkeypatch):
 
 def test_auto_gamenight_creates_event_for_top_game(monkeypatch):
     async def go(env):
-        await env.tick(ts(2026, 10, 2, 13))  # first startup: Friday 10/2 marked done
+        await env.tick(ts(2026, 10, 2, 13))  # first startup: Thursday 10/1 marked done
         await add_game_time(env, A, "VALORANT", ts(2026, 10, 5, 18), 3)
         await add_game_time(env, B, "Minecraft", ts(2026, 10, 6, 18), 2)
         await add_game_time(env, C, "Minecraft Launcher", ts(2026, 10, 7, 18), 2)
         await add_game_time(env, C, "Unlisted Indie", ts(2026, 10, 7, 21), 20)
-        await env.tick(ts(2026, 10, 9, 12, 0))
+        await env.tick(ts(2026, 10, 8, 12, 0))
         assert len(env.guild.created) == 1
         ev = env.guild.created[0]
         assert ev["name"] == "Minecraft game night"
         assert ev["channel"] is env.guild.lobby
         assert ev["entity_type"] is discord.EntityType.voice
-        assert int(ev["start_time"].timestamp()) == ts(2026, 10, 9, 21)
+        assert "Nobody hosts it" in ev["description"]
+        assert int(ev["start_time"].timestamp()) == ts(2026, 10, 10, 17)
         rows = [dict(r) for r in await env.db.fetchall("SELECT * FROM gamenights")]
         assert rows == [{"event_id": 801, "host_id": BOTUSER, "game": "minecraft",
-                         "starts_at": ts(2026, 10, 9, 21), "reminded": 0}]
+                         "starts_at": ts(2026, 10, 10, 17), "reminded": 0}]
         assert "autogamenight:2026-W41" in await env.jobs()
-        await env.tick(ts(2026, 10, 9, 12, 5))
+        await env.tick(ts(2026, 10, 8, 12, 5))
         assert len(env.guild.created) == 1
     with_env(go, monkeypatch)
 
@@ -861,7 +862,7 @@ def test_auto_gamenight_creates_event_for_top_game(monkeypatch):
 def test_auto_gamenight_falls_back_to_anything(monkeypatch):
     async def go(env):
         await env.tick(ts(2026, 10, 2, 13))
-        await env.tick(ts(2026, 10, 9, 12, 0))
+        await env.tick(ts(2026, 10, 8, 12, 0))
         assert env.guild.created[0]["name"] == "Game night"
         row = await env.db.fetchone("SELECT game FROM gamenights")
         assert row["game"] is None
@@ -871,8 +872,8 @@ def test_auto_gamenight_falls_back_to_anything(monkeypatch):
 def test_auto_gamenight_skips_when_member_has_one(monkeypatch):
     async def go(env):
         await env.tick(ts(2026, 10, 2, 13))
-        await env.db.execute("INSERT INTO gamenights VALUES (5, ?, 'valorant', ?, 0)", (A, ts(2026, 10, 9, 20)))
-        await env.tick(ts(2026, 10, 9, 12, 0))
+        await env.db.execute("INSERT INTO gamenights VALUES (5, ?, 'valorant', ?, 0)", (A, ts(2026, 10, 10, 20)))
+        await env.tick(ts(2026, 10, 8, 12, 0))
         assert env.guild.created == []
         assert "autogamenight:2026-W41" in await env.jobs()
     with_env(go, monkeypatch)
@@ -881,9 +882,9 @@ def test_auto_gamenight_skips_when_member_has_one(monkeypatch):
 def test_auto_gamenight_skips_when_discord_event_exists(monkeypatch):
     async def go(env):
         await env.tick(ts(2026, 10, 2, 13))
-        start = datetime.fromtimestamp(ts(2026, 10, 9, 22), timezone.utc)
+        start = datetime.fromtimestamp(ts(2026, 10, 10, 22), timezone.utc)
         env.guild.scheduled_events.append(FakeEvent(77, start))
-        await env.tick(ts(2026, 10, 9, 12, 0))
+        await env.tick(ts(2026, 10, 8, 12, 0))
         assert env.guild.created == []
     with_env(go, monkeypatch)
 
@@ -891,8 +892,8 @@ def test_auto_gamenight_skips_when_discord_event_exists(monkeypatch):
 def test_auto_gamenight_ignores_other_evenings(monkeypatch):
     async def go(env):
         await env.tick(ts(2026, 10, 2, 13))
-        await env.db.execute("INSERT INTO gamenights VALUES (5, ?, NULL, ?, 0)", (A, ts(2026, 10, 8, 21)))
-        await env.tick(ts(2026, 10, 9, 12, 0))
+        await env.db.execute("INSERT INTO gamenights VALUES (5, ?, NULL, ?, 0)", (A, ts(2026, 10, 9, 21)))
+        await env.tick(ts(2026, 10, 8, 12, 0))
         assert len(env.guild.created) == 1
     with_env(go, monkeypatch)
 
@@ -908,7 +909,7 @@ def test_auto_gamenight_missing_create_events_retries_every_half_hour(monkeypatc
             return await real(**kwargs)
         env.guild.create_scheduled_event = counting
         env.guild.create_fail = http_error(403, discord.Forbidden)
-        start = ts(2026, 10, 9, 12, 0)
+        start = ts(2026, 10, 8, 12, 0)
         for minute in range(0, 61):
             await env.tick(start + minute * 60)
         assert attempts == [start, start + 30 * 60, start + 60 * 60]  # not once a minute
@@ -925,9 +926,9 @@ def test_auto_gamenight_retries_on_error_then_gives_up_when_too_late(monkeypatch
     async def go(env):
         await env.tick(ts(2026, 10, 2, 13))
         env.guild.create_fail = http_error(403, discord.Forbidden)
-        await env.tick(ts(2026, 10, 9, 12, 0))
+        await env.tick(ts(2026, 10, 8, 12, 0))
         assert "autogamenight:2026-W41" not in await env.jobs()
-        await env.tick(ts(2026, 10, 9, 20, 45))
+        await env.tick(ts(2026, 10, 10, 16, 45))
         assert "autogamenight:2026-W41" in await env.jobs()
         assert env.guild.created == []
     with_env(go, monkeypatch)

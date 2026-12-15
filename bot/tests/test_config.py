@@ -62,8 +62,14 @@ def test_a_game_without_its_own_channel_talks_in_gaming():
             assert g.channel_name == config.GAMING_CHANNEL, g.role
 
 
+def test_auto_gamenight_is_on_until_the_env_says_off():
+    assert config.auto_gamenight_enabled({}) is True
+    assert config.auto_gamenight_enabled({"AUTO_GAMENIGHT": ""}) is True
+    assert config.auto_gamenight_enabled({"AUTO_GAMENIGHT": " Off "}) is False
+
+
 def test_switches_are_off_until_the_env_says_on():
-    assert config.switched_on("AUTO_GAMENIGHT", {}) is False and config.switched_on("WEEKLY_MVP", {"WEEKLY_MVP": " "}) is False
+    assert config.switched_on("WEEKLY_MVP", {}) is False and config.switched_on("WEEKLY_MVP", {"WEEKLY_MVP": " "}) is False
     assert config.switched_on("WEEKLY_MVP", {"WEEKLY_MVP": "off"}) is False
     assert config.switched_on("WEEKLY_MVP", {"WEEKLY_MVP": " ON "}) is True
 

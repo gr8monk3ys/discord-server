@@ -155,6 +155,8 @@ describe("the lines the page builds", () => {
     expect(seasonLine(start, "Season I", Date.parse(start) - 9.5 * 24 * HOUR_MS)).toBe("9 days to go\nSeason I");
     expect(seasonLine(start, "Season I", Date.parse(start) - 30 * HOUR_MS)).toBeNull(); // the date says enough
     expect(seasonLine(start, "Season I", Date.parse(start))).toBe("Season I is open");
+    // The season's name comes from the text, never a fixed one.
+    expect(seasonLine(start, "Season 1 · Sat 30 Jan", Date.parse(start))).toBe("Season 1 is open");
     expect(seasonLine("not a date", "Season I", NOW)).toBeNull();
   });
 });

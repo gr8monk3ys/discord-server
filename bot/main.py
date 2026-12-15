@@ -39,7 +39,7 @@ MODULES = [
     ("cogs.economy", {"message_content"}),  # coins: /daily, /balance, /give, /coinflip, /richest
     ("cogs.games", set()),  # /slots, /blackjack, /trivia, /predict
     ("cogs.shop", {"members"}),  # /shop, /buy, /season
-    ("cogs.engagement", {"members", "message_content"}),  # QOTD, daily poll, counting, birthdays, auto game night (AUTO_GAMENIGHT=on)
+    ("cogs.engagement", {"members", "message_content"}),  # QOTD, daily poll, counting, birthdays, auto game night Saturdays (AUTO_GAMENIGHT=off stops it)
     ("cogs.moderation", {"members", "message_content"}),  # /warn /timeout /cases /purge, anti-spam, anti-raid
     ("cogs.ops", set()),  # backups, health alerts, config drift, /status
     ("cogs.utility", {"presences"}),  # /remind, /afk, suggestions, stat channels, tickets
@@ -82,6 +82,7 @@ MODULES = [
     ("cogs.tebex", set()),  # Tebex webhook receiver: "pass ending" alerts in mod (off without TEBEX_WEBHOOK_SECRET)
     ("cogs.referral", set()),  # /referral codes; a Tebex purchase carrying one unlocks a wardrobe skin (off without REFERRALS=on)
     ("cogs.botm", {"members"}),  # /botm award: Base of the Month role and announcement (staff)
+    ("cogs.smpcalendar", set()),  # Monkey SMP season calendar -> Discord events a week ahead (SMP_CALENDAR=off)
 ]
 
 # Modules that stay in the repo but are not loaded: their commands, buttons and scheduled posts are
@@ -108,17 +109,27 @@ PARKED = frozenset({
     "cogs.clips",  # Sunday's clip-of-the-week poll and role
     "cogs.vibes",  # chat revival, member of the month; join anniversaries and booster thanks go with it
     "cogs.news",  # game news; with one #gaming channel every game's feed would land in it
+    "cogs.smpcalendar",  # Monkey SMP's season events: only the Monkey SMP bot loads it (server/smp.env.example)
 })
 
 
+def _module_names(raw: str) -> set[str]:
+    """Comma-separated short or full names ("ops, cogs.monkey") as extension names."""
+    return {"cogs." + part.strip().removeprefix("cogs.") for part in raw.split(",") if part.strip()}
+
+
 def parked(environ=None) -> frozenset[str]:
-    """The extensions not to load: PARKED, or what PARKED_MODULES names instead."""
+    """The extensions not to load. LOADED_MODULES, when set, names the only ones to load (a second
+    bot, such as the Monkey SMP server's, runs from the same code with its own list); otherwise
+    PARKED, or what PARKED_MODULES names instead."""
     environ = os.environ if environ is None else environ
+    every = {ext for ext, _ in MODULES}
+    if loaded := str(environ.get("LOADED_MODULES") or "").strip():
+        return frozenset(every - _module_names(loaded))
     raw = str(environ.get("PARKED_MODULES") or "").strip()
     if not raw:
         return PARKED
-    names = {"cogs." + part.strip().removeprefix("cogs.") for part in raw.split(",") if part.strip()}
-    return frozenset(names & {ext for ext, _ in MODULES})
+    return frozenset(_module_names(raw) & every)
 
 
 def loaded_modules(environ=None) -> list[tuple[str, set[str]]]:

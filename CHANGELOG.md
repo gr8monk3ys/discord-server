@@ -12,9 +12,21 @@ All notable changes to this project are recorded here. The format follows
   end of `04 · monkey smp` (testers and staff only), with a pinned welcome post. `public_mode.py`
   makes both. `docs/MONKEY_SMP_BETA.md` has the announcement, the sign-up questions and the steps,
   including archiving the channel after the beta.
+- `smpcalendar`, for the Monkey SMP bot only (parked in Front Desk, in `server/smp.env.example`'s
+  `LOADED_MODULES`): it reads the season's published calendar (Season 1's `.ics` in the public
+  monkey-smp-server repo, or `SMP_CALENDAR_URL`) every 30 minutes and puts each event in Discord's
+  Events list a week ahead, with one line in announcements and no pings, so the Saturday events are
+  announced without anyone posting them (owner, 2026-12-14). A later move, rename or CANCELLED in
+  the calendar edits or cancels the Discord event. `SMP_CALENDAR=off` stops it.
 
 ### Changed
 
+- The weekly auto game night moves to the one fixed night and runs without a host (owner,
+  2026-12-14: he won't be there to run things). Front Desk makes a Saturday 17:00 event in the
+  Lobby on Thursday at 12:00, for the week's most-played game, and it is on unless
+  `AUTO_GAMENIGHT=off` (it was Friday 21:00 and off unless switched on). The site's week strip and
+  `docs/LISTING.md` say so instead of promising the owner in voice, and the long listing text
+  gives Monkey SMP one line with its own site, since it is moving to its own Discord.
 - Site: Node is pinned to 24.x (`engines.node` in `site/package.json`, which Vercel follows, and
   `setup-node` in both site CI jobs), and Next.js moves from 16.4.3 to 16.4.6 with
   `eslint-config-next`. `next build` on 16.4.3 stops with a `SecurityFatalError` for a known

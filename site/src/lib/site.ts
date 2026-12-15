@@ -6,6 +6,24 @@ import security from "../data/security.json";
 export const SITE_ORIGIN = "https://discord.lscaturchio.xyz";
 export const CANONICAL = `${SITE_ORIGIN}/`;
 
+/** Search and AI answer-engine crawlers, named in robots.txt so they are welcome by name. */
+export const AI_CRAWLERS = [
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "GPTBot",
+  "Claude-SearchBot",
+  "Claude-User",
+  "ClaudeBot",
+  "PerplexityBot",
+  "Perplexity-User",
+  "Google-Extended",
+  "Applebot-Extended",
+  "Bingbot",
+  "DuckAssistBot",
+  "Amzn-SearchBot",
+  "MistralAI-User",
+];
+
 export const INVITE_RE = /^[A-Za-z0-9-]{2,32}$/;
 
 /** A bare invite code (not a URL), and not the REPLACE_ME placeholder. */

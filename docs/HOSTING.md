@@ -132,6 +132,27 @@ Docker must be installed. The steps are ordered so that two bots never run at on
 What is deliberately not here: the Windows tasks (`Front Desk bot`, `Front Desk watchdog`,
 `Front Desk site data`). `/catchup` stays off unless `ANTHROPIC_API_KEY` is set, as it was on the PC.
 
+## The Monkey SMP bot
+
+Monkey SMP is moving to its own Discord server with its own bot: the same image as Front Desk, a
+second Discord application, its own database and only the modules in `LOADED_MODULES`
+(`server/smp.env.example`). It runs on the Minecraft host, because the chat bridge reads the
+server's log file from disk.
+
+1. On the Minecraft host, check out this repo, copy `server/smp.env.example` to `server/smp.env`
+   (root's, mode 600) and fill it in: the new application's token, the new server's ID and the RCON
+   password.
+2. In the repo root's `.env`, set `SMP_MINECRAFT_LOGS` to the Minecraft server's `logs` folder.
+3. `docker compose --profile smp up -d --build` starts it as `monkey-smp-bot`. Plain
+   `docker compose up -d` never starts it, and Front Desk's `bot` service is unchanged.
+4. `docker compose --profile smp run --rm smp python main.py --invite` prints its invite link.
+
+It shares the host's network (`network_mode: host`) so RCON stays on `127.0.0.1` and is never
+published. Linked Minecraft names and playtime move by copying the `realms_links`,
+`realms_playtime`, `monkey_claims`, `monkey_held` and `monkey_nudges` rows from Front Desk's
+database into this one while both bots are stopped. On move day, Front Desk drops the Monkey SMP
+modules with `PARKED_MODULES` in its own `server/.env`.
+
 ## Which option?
 
 | | A. Harden the PC | B. Small VPS | C. Pi or mini PC at home |
