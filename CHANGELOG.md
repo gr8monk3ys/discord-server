@@ -6,6 +6,15 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `smpcalendar`, for the Monkey SMP bot only (parked in Front Desk, in `server/smp.env.example`'s
+  `LOADED_MODULES`): it reads the season's published calendar (Season 1's `.ics` in the public
+  monkey-smp-server repo, or `SMP_CALENDAR_URL`) every 30 minutes and puts each event in Discord's
+  Events list a week ahead, with one line in announcements and no pings, so the Saturday events are
+  announced without anyone posting them (owner, 2026-12-14). A later move, rename or CANCELLED in
+  the calendar edits or cancels the Discord event. `SMP_CALENDAR=off` stops it.
+
 ### Changed
 
 - Site: Node is pinned to 24.x (`engines.node` in `site/package.json`, which Vercel follows, and

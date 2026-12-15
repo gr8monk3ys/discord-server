@@ -421,6 +421,7 @@ CHANNEL_NEEDS: list[Need] = [
     Need("tebex", config.MOD_CHANNEL, POST),  # "pass ending" alerts
     Need("referral", config.MOD_CHANNEL, POST),  # referral unlocks (commands to run, or a note), refunds
     Need("botm", config.MONKEY_CHANNEL, POST + ("attach_files",), was=config.MONKEY_CHANNEL_WAS),  # the screenshots
+    Need("smpcalendar", config.ANNOUNCEMENTS_CHANNEL, POST),  # "coming up on Monkey SMP"
 ]
 
 # Modules with no row above, and why. A test fails when a module in main.MODULES is in neither,
@@ -441,7 +442,7 @@ ROLE_HOLDERS = ("clips", "engagement", "growth", "levels", "selfroles", "shop", 
 NO_ROLE_HOLDER: dict[str, str] = {
     "staffapps": "gives Moderator only if it sits below the bot, and otherwise says to give it by hand",
 }
-EVENT_MAKERS = ("engagement", "events", "tournaments")
+EVENT_MAKERS = ("engagement", "events", "tournaments", "smpcalendar")
 CREATE_EVENTS_HINT = "Server Settings -> Roles -> Front Desk -> turn on Create Events"
 GUILD_NEEDS: list[GuildNeed] = [
     GuildNeed("manage_roles", ROLE_HOLDERS),
