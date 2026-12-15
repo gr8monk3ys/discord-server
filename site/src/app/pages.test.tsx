@@ -73,10 +73,13 @@ describe("home page: copy", () => {
   test("the week strip and the FAQ promise only what happens", () => {
     const week = unescape(section(HOME, "week"));
     expect(week).toContain("<h2>A normal week</h2>");
-    // the one fixed night is the owner's own, in the room a newcomer already knows
+    // the one fixed night, in the room a newcomer already knows; the bot makes it on Thursday and nobody
+    // hosts it (bot/cogs/engagement.py, on unless AUTO_GAMENIGHT=off), so the page promises no host
     expect(week).toContain("Saturdays from 5 PM Pacific in the Lobby");
-    // the bot's Friday calendar entry and the house result are switched off (bot/main.py PARKED)
-    for (const gone of ["game night on the calendar", "House result", "Tournament night"]) expect(week, gone).not.toContain(gone);
+    expect(week).toContain("Nobody hosts it");
+    expect(week).not.toContain("is in the voice room");
+    // the house result and the monthly bracket are switched off (bot/main.py PARKED)
+    for (const gone of ["House result", "Tournament night"]) expect(week, gone).not.toContain(gone);
     const faq = unescape(section(HOME, "faq"));
     const details = (faq.match(/<details>/g) ?? []).length;
     expect(details).toBeGreaterThanOrEqual(5);
