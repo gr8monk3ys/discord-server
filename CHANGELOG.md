@@ -11,7 +11,8 @@ All notable changes to this project are recorded here. The format follows
 - Monkey SMP Season 1 closed beta: a plain @Beta Tester role and a private 🧪・smp-beta channel at the
   end of `04 · monkey smp` (testers and staff only), with a pinned welcome post. `public_mode.py`
   makes both. `docs/MONKEY_SMP_BETA.md` has the announcement, the sign-up questions and the steps,
-  including archiving the channel after the beta.
+  including archiving the channel after the beta and hand steps for the Monkey SMP Discord if the
+  beta runs there.
 - `smpcalendar`, for the Monkey SMP bot only (parked in Front Desk, in `server/smp.env.example`'s
   `LOADED_MODULES`): it reads the season's published calendar (Season 1's `.ics` in the public
   monkey-smp-server repo, or `SMP_CALENDAR_URL`) every 30 minutes and puts each event in Discord's

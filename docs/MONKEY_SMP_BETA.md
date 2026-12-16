@@ -6,7 +6,17 @@ questions, and the steps around them. Season 1 opens **Saturday 30 January 2027,
 whitelist of the testers. The world is wiped for launch on Friday 29 January. The relaunch itself is planned in
 gr8monk3ys/monkey-smp-server (`docs/relaunch/`; the beta dates are from its PR 242).
 
-What `layout.py` adds for it:
+## Which Discord
+
+Monkey SMP is moving to its own Discord server (`docs/HOSTING.md`, "The Monkey SMP bot"). `layout.py` and
+`public_mode.py` manage only this server, Lorenzo's Server, so where the beta lives depends on where Monkey SMP
+is when sign-ups open:
+
+- **Still in this server:** `public_mode.py` makes everything (steps below, path A).
+- **Already in its own Discord:** make the role and channel there by hand (path B), and don't run the beta
+  part of `public_mode.py` here.
+
+What `layout.py` adds for path A:
 
 - **@Beta Tester**: a plain role (no colour, no permissions). Staff give it to the picked testers.
 - **🧪・smp-beta**: a private channel at the end of `04 · monkey smp`. Only @Beta Tester, Keeper and Moderator
@@ -15,19 +25,29 @@ What `layout.py` adds for it:
 
 ## Steps
 
-1. **Make the role and channel.** `cd server`, then `.venv\Scripts\python public_mode.py` (dry run: "create
-   @Beta Tester" under Roles, "create #🧪・smp-beta (private)" under Private spaces, the post under Posts) and
-   `--apply`.
-2. **Make the sign-up form** from the questions below and put its link in the announcement.
-3. **Post the announcement** in 📣・announcements. Suggested image: the relaunch's Discord banner
+1. **Make the role and channel.**
+   - Path A, this server: `cd server`, then `.venv\Scripts\python public_mode.py` (dry run: "create
+     @Beta Tester" under Roles, "create #🧪・smp-beta (private)" under Private spaces, the post under Posts) and
+     `--apply`.
+   - Path B, the Monkey SMP Discord: in Server Settings, Roles, create **Beta Tester** with no colour and no
+     permissions. Create a text channel **🧪・smp-beta**, make it private, and add Beta Tester and the staff
+     roles. Post and pin the welcome text from `layout.POSTS["smp-beta"]`, with that server's bug forum and
+     ticket channel in place of `{#smp-forum}` and `{#help}`.
+2. **Make the sign-up form** from the questions below and put its link in the announcement. On path B, swap the
+   announcement's and form's channel names for that server's.
+3. **Post the announcement** in the announcements channel. Suggested image: the relaunch's Discord banner
    (`marketing/discord-server-banner-960x540.png` in the relaunch kit).
 4. **Friday 22 January, sign-ups close.** Pick testers: about half Java and half Bedrock, with some on phones and
-   consoles, and Season I players first. Give each @Beta Tester, add them to the whitelist and DM them that they're in.
-5. **When the beta server is up,** post its Java and Bedrock addresses in 🧪・smp-beta. They aren't in the
-   pinned post because the new host isn't bought yet.
-6. **Thursday 28 January, the beta ends.** Add `🧪・smp-beta` to `RETIRED_CHANNELS` in `layout.py` and run
-   `public_mode.py --apply`: it moves the channel into the staff-only archive. Take @Beta Tester back if you
-   like; the role itself can stay.
+   consoles, and Season I players first. Give each @Beta Tester and DM them that they're in.
+5. **Whitelist them** on the Minecraft server: `/whitelist add <name>` for Java, `/fwhitelist add <gamertag>`
+   for Bedrock (Floodgate's command, no `.` prefix needed). `fwhitelist` only works for a player who has joined
+   a Geyser server before; for one who hasn't, turn the whitelist off, let them join once, add them with
+   `/whitelist add ".<gamertag>"` and turn it back on.
+6. **Monday 25 January, the beta opens.** Post the Java and Bedrock addresses in 🧪・smp-beta. They aren't in
+   the pinned post because the address may move to playmonkeysmp.com before launch.
+7. **Thursday 28 January, the beta ends.** Path A: add `🧪・smp-beta` to `RETIRED_CHANNELS` in `layout.py` and
+   run `public_mode.py --apply`: it moves the channel into the staff-only archive. Path B: make the channel
+   read-only or archive it by hand. Take @Beta Tester back if you like; the role itself can stay.
 
 If beta footage will go into public clips (the relaunch calendar plans beta clips on 26 and 27 January), say so in
 🧪・smp-beta when testers join.
@@ -61,7 +81,7 @@ The beta world is **wiped when the beta ends**. Nothing you earn carries into Se
 
 **How to sign up**
 Fill in the form by **Friday 22 January**: [SIGN-UP LINK]
-It takes about two minutes. We'll pick a mix of Java and Bedrock players, and if you're in, you'll get the @Beta Tester role and the address before 25 January.
+It takes about two minutes. We'll pick a mix of Java and Bedrock players, and if you're in, you'll get the @Beta Tester role before 25 January, and the address when the beta opens.
 
 Help us break it now, so it doesn't break on launch night.
 ```

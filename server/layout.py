@@ -246,7 +246,8 @@ CATEGORIES = [
             # Season 1's closed beta, after Season I ends: only the testers and staff see it. After the beta,
             # add it to RETIRED_CHANNELS so public_mode.py moves it into the staff-only archive.
             {"name": "🧪・smp-beta",
-             "topic": "Monkey SMP Season 1 closed beta, for testers. The address and dates are pinned. "
+             "topic": "Monkey SMP Season 1 closed beta, for testers. Dates and what to test are pinned; staff post "
+                      "the address here when the beta opens. "
                       "Bugs go in #smp-forum with the Bug tag; dupes go in a ticket.",
              "private_to": ["Beta Tester", "Keeper", "Moderator"], "post": "smp-beta"},
         ],
@@ -560,7 +561,8 @@ POSTS = {
         "footer": "FRONT DESK · MONKEY SMP · ROSTER",
     },
     # Pinned in #smp-beta. Unlike the season posts it names dates: the channel only lives for the beta.
-    # The address isn't here because the beta host isn't set up yet; staff post it in the channel.
+    # No address here: it may move to playmonkeysmp.com before launch, so staff post the current one in the
+    # channel when the beta opens rather than pinning one that could go stale.
     "smp-beta": {
         "title": "Welcome to the Season 1 closed beta",
         "description": "\n".join(
