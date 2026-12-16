@@ -25,7 +25,8 @@ THAT_DAY = [
 TODAY = [n for n in THAT_DAY if n not in layout.RETIRED_CHANNELS]
 # Default channels added to ONBOARDING_EVERYTHING after that day, so --revert keeps them too.
 ADDED_SINCE = ["📓・field-notes", "📜・smp-rules", "❔・smp-faq", "⌨️・smp-commands", "📝・founding-roster", "🚩・smp-forum"]
-PRIVATE = ["💜・supporters", "🛡️・mod", "🔒・admin", "📋・mod-log", "🔒・appeals", "🔒・squad-chat", "🔒 Squad Only"]
+PRIVATE = ["💜・supporters", "🛡️・mod", "🔒・admin", "📋・mod-log", "🔒・appeals", "🔒・squad-chat", "🔒 Squad Only",
+           "🧪・smp-beta"]
 
 
 class NS(SimpleNamespace):

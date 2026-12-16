@@ -36,12 +36,18 @@ def read(name):
     return json.loads((SNAPSHOT / f"{name}.json").read_text(encoding="utf-8"))
 
 
+# Roles layout.py gained after the snapshot was taken (Monkey SMP's closed beta, December 2026).
+ROLES_ADDED_SINCE = ("Beta Tester",)
+
+
 def live_server():
     """The server as it was before the cut: its roles, categories, channels and Onboarding."""
     g = LiveGuild()
     for spec in read("roles"):
         if spec["name"] not in ("@everyone", "Front Desk"):
             g.add_role(spec["name"], position=60 if spec["name"] in ("Keeper", "Moderator") else 5, hoist=spec["hoist"])
+    for name in ROLES_ADDED_SINCE:  # a later public_mode.py run makes these; the cut is not about them
+        g.add_role(name, position=5, hoist=False)
     for cat_spec in read("channels")["categories"]:
         hidden = "read_messages" in cat_spec["overwrites"].get("role:@everyone", {}).get("deny", [])
         cat = g.add_category(cat_spec["name"], public_mode.PublicMode(g, False).private_overwrites(
@@ -114,7 +120,8 @@ def test_the_cut_is_the_one_the_owner_approved():
     assert voice == ["🔊 Lobby", "➕ New Squad", "🎙・stage", "💤 AFK"]
     assert layout.GAME_CHANNELS == {"Minecraft"}
     assert len(layout.GAMES) == 8 and len(MERGED) == 7  # every game is still listed; one has a channel
-    smp = {s["name"] for c in layout.CATEGORIES if c["name"] == "04 · monkey smp" for s in c["channels"]}
+    smp = {s["name"] for c in layout.CATEGORIES if c["name"] == "04 · monkey smp" for s in c["channels"]
+           if not s.get("private_to")}  # the beta testers' channel is private, so Onboarding never opens it
     assert smp & set(layout.ONBOARDING_DEFAULT_CHANNELS) == {"⛏️・monkey-smp"}
     assert smp - {"⛏️・monkey-smp"} <= set(layout.GAME_EXTRA_CHANNELS["Minecraft"])
     public = [r for r in focus_mode.classify() if r["status"] != focus_mode.PRIVATE]
