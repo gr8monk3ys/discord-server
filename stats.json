@@ -1,0 +1,16 @@
+{
+ "generated_at": "2026-12-19T04:06:39Z",
+ "hall": {
+  "badges": 36
+ },
+ "members": {
+  "online": 12,
+  "total": 42
+ },
+ "seasonal": {
+  "emoji": "❄️",
+  "ends": "2027-01-02T08:00:00Z",
+  "name": "Winter Fest"
+ },
+ "v": 1
+}
