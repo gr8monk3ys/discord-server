@@ -13,8 +13,9 @@ Monkey SMP is moving to its own Discord server (`docs/HOSTING.md`, "The Monkey S
 is when sign-ups open:
 
 - **Still in this server:** `public_mode.py` makes everything (steps below, path A).
-- **Already in its own Discord:** make the role and channel there by hand (path B), and don't run the beta
-  part of `public_mode.py` here.
+- **Already in its own Discord:** make the role and channel there by hand (path B). `public_mode.py` has no
+  per-section switch, so any later `--apply` here would still create the role, channel and pinned post; if the
+  beta moves, remove the `Beta Tester` role and the `🧪・smp-beta` entry from `layout.py` first.
 
 What `layout.py` adds for path A:
 
@@ -45,8 +46,10 @@ What `layout.py` adds for path A:
    `/whitelist add ".<gamertag>"` and turn it back on.
 6. **Monday 25 January, the beta opens.** Post the Java and Bedrock addresses in 🧪・smp-beta. They aren't in
    the pinned post because the address may move to playmonkeysmp.com before launch.
-7. **Thursday 28 January, the beta ends.** Path A: add `🧪・smp-beta` to `RETIRED_CHANNELS` in `layout.py` and
-   run `public_mode.py --apply`: it moves the channel into the staff-only archive. Path B: make the channel
+7. **Thursday 28 January, the beta ends.** Path A: in `layout.py`, move the `🧪・smp-beta` entry out of
+   `04 · monkey smp` in `CATEGORIES` and into `RETIRED_CHANNELS` (the step skips a channel the layout still
+   lists), update the tests that name it (`BETA` in `server/tests/test_smp_season.py`, which looks it up in
+   `CATEGORIES`, and `PRIVATE` in `test_focus_mode.py`), then run `public_mode.py --apply`: it moves the channel into the staff-only archive. Path B: make the channel
    read-only or archive it by hand. Take @Beta Tester back if you like; the role itself can stay.
 
 If beta footage will go into public clips (the relaunch calendar plans beta clips on 26 and 27 January), say so in
@@ -54,7 +57,7 @@ If beta footage will go into public clips (the relaunch calendar plans beta clip
 
 ## The announcement
 
-For 📣・announcements. It fits one message (about 1,650 characters). Replace `[SIGN-UP LINK]`.
+For 📣・announcements. It fits one message (about 1,600 characters). Replace `[SIGN-UP LINK]`.
 
 ```
 **@everyone Closed beta: help us break Season 1 before it opens. 🐒**
@@ -62,22 +65,22 @@ For 📣・announcements. It fits one message (about 1,650 characters). Replace 
 Season 1 launches **Saturday 30 January, 5 PM Pacific / 8 PM Eastern**. Before that, we need testers.
 
 **What's new**
-🪙 **Economy SMP.** Server shop, auction house, player trading. Everyone starts broke.
-❤️ **Lifesteal.** Outside safe zones, a kill steals a heart. 10 to start, 20 max.
-🏠 **Claims.** A golden shovel protects your base from griefing and theft. Not from fights.
-📱 **Java and Bedrock, no mods.** Phone, console or PC, same jungle.
-🆓 **Free.** The store is cosmetic only. Nothing you can buy gives an edge.
+🪙 Economy SMP: a server shop, an auction house and player trading. Everyone starts broke.
+❤️ Lifesteal: outside safe zones, a kill steals a heart. You start with 10 and can hold 20.
+🏠 Claims: a golden shovel protects your base from griefing and theft, though not from fights.
+📱 Java and Bedrock with no mods, so phone, console and PC all play in the same jungle.
+🆓 Free to play. The store is cosmetic only and nothing you can buy gives an edge.
 
 **Beta dates**
 Monday **25 January** to Thursday **28 January**, right after Season I ends on 23 January.
 The beta world is **wiped when the beta ends**. Nothing you earn carries into Season 1.
 
 **What testers do**
-🛒 **Shop and auction house:** buy, sell, list, bid. Tell us what's too cheap or too pricey.
-❤️ **Hearts:** fight, lose hearts, withdraw them, try a revive.
-🏠 **Claims:** claim a base, trust a friend, try to grief it (you shouldn't be able to).
-📱 **Bedrock joins:** join from a phone, tablet or console and check every menu works with taps.
-🐛 **Bugs:** post them in #🚩・smp-forum with the Bug tag. Dupes go in a private ticket in #🆘・help, never in public.
+🛒 Buy, sell, list and bid in the shop and auction house, and tell us what's too cheap or too pricey.
+❤️ Fight, lose hearts, withdraw them and try a revive.
+🏠 Claim a base, trust a friend, then try to grief it. You shouldn't be able to.
+📱 Join from a phone, tablet or console and check every menu works with taps.
+🐛 Post bugs in #🚩・smp-forum with the Bug tag. Dupes go in a private ticket in #🆘・help, never in public.
 
 **How to sign up**
 Fill in the form by **Friday 22 January**: [SIGN-UP LINK]

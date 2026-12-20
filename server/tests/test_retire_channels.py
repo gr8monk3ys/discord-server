@@ -251,6 +251,17 @@ def test_a_channel_the_layout_still_lists_is_never_hidden(monkeypatch, capsys):
     assert category_of(guild, "💬・general") == "02 · the lobby" and not channel(guild, "💬・general").edits
 
 
+def test_retiring_the_beta_channel_as_documented_archives_it(monkeypatch):
+    beta = "🧪・smp-beta"
+    guild = live_server()
+    guild.add_text(beta, next(c for c in guild.categories if c.name == "04 · monkey smp"))
+    categories = [{**c, "channels": [s for s in c["channels"] if s["name"] != beta]} for c in layout.CATEGORIES]
+    monkeypatch.setattr(layout, "CATEGORIES", categories)
+    monkeypatch.setattr(layout, "RETIRED_CHANNELS", [*layout.RETIRED_CHANNELS, beta])
+    asyncio.run(public_mode.PublicMode(guild, apply=True).retire_channels())
+    assert category_of(guild, beta) == ARCHIVE
+
+
 def test_the_step_is_safe_on_a_server_with_nothing():
     guild = LiveGuild()
     asyncio.run(public_mode.PublicMode(guild, apply=True).retire_channels())

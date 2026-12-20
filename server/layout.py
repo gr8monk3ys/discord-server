@@ -244,7 +244,7 @@ CATEGORIES = [
                 "layout": "list", "sort": "latest_activity",
             },
             # Season 1's closed beta, after Season I ends: only the testers and staff see it. After the beta,
-            # add it to RETIRED_CHANNELS so public_mode.py moves it into the staff-only archive.
+            # move it from this category to RETIRED_CHANNELS so public_mode.py archives it.
             {"name": "🧪・smp-beta",
              "topic": "Monkey SMP Season 1 closed beta, for testers. Dates and what to test are pinned; staff post "
                       "the address here when the beta opens. "
