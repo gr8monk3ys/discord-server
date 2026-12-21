@@ -123,6 +123,9 @@ All notable changes to this project are recorded here. The format follows
 
 ### Fixed
 
+- Site: Monkey SMP is described as the server that opens with Season 1 (free, Java and Bedrock, no
+  mods) and links to playmonkeysmp.com. The page still sold the retired modded server: a pass,
+  factions of up to four, Java only, at the old address.
 - Anti-raid counts distinct accounts, not joins: one young account joining and leaving four times
   in a minute no longer raises the verification level and pauses invites. Accounts that set off a
   raid count single, not double, for 24 hours: the same few young alts can't close the server

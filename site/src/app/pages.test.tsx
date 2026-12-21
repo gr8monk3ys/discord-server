@@ -89,6 +89,14 @@ describe("home page: copy", () => {
     expect(HOME).toMatch(/<p class="counts label" id="counts"/); // live counts stay, as a wall label
   });
 
+  test("Monkey SMP is described as the Season 1 server: free, no mods, on its own domain", () => {
+    const html = unescape(HOME);
+    expect(html).toContain('href="https://playmonkeysmp.com"');
+    for (const old of ["modded", "takes a pass", "its own pass", "https://monkeysmp.lscaturchio.xyz"]) {
+      expect(html, old).not.toContain(old);
+    }
+  });
+
   test("the Monkey SMP season date is in the page before any script runs", () => {
     const smp = section(HOME, "smp");
     expect(smp).toContain(`data-start="${SEASON_START}">${SEASON_TEXT}</p>`);

@@ -12,12 +12,12 @@
 - Joining is free. Discord asks you to apply and a moderator approves new members. Then you pick your games and get pings only for those.
 - The Lobby is the open voice room. Saturday nights from 5 PM Pacific are the one scheduled night.
 - `/lfg` finds people for a game. Front Desk, the server's own open-source bot, keeps levels for chat and voice time and coins for name colours.
-- Monkey SMP is the owner's modded Minecraft (Java Edition) server, run alongside the Discord. It takes a paid pass. Details are on its own site.
+- Monkey SMP is the owner's Minecraft server, a free survival economy server with lifesteal PvP for Java and Bedrock, no mods needed, run alongside the Discord. Details are on its own site.
 
 ## Links
 
 - [Home page](https://discord.lscaturchio.xyz/)
-- [Monkey SMP](https://monkeysmp.lscaturchio.xyz)
+- [Monkey SMP](https://playmonkeysmp.com)
 - [Privacy policy](https://github.com/gr8monk3ys/discord-server/blob/main/PRIVACY.md)
 - [Source code](https://github.com/gr8monk3ys/discord-server)
 
