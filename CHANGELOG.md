@@ -8,6 +8,11 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- `deploy/home/move.sh` moves everything off the VPS onto the owner's Linux machine (owner, 2026-12-21): a
+  checked copy of the whole disk first, then the bot, then Monkey SMP behind playit.gg, with a way back until
+  the VPS is cancelled. `deploy/vps/install.sh` now works on Arch. `docs/HOSTING.md` has the steps ("Moving off
+  the VPS"), when the VPS can go, and what a home machine changes.
+
 - `smpcalendar`, for the Monkey SMP bot only (parked in Front Desk, in `server/smp.env.example`'s
   `LOADED_MODULES`): it reads the season's published calendar (Season 1's `.ics` in the public
   monkey-smp-server repo, or `SMP_CALENDAR_URL`) every 30 minutes and puts each event in Discord's

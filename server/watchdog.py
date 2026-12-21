@@ -20,7 +20,7 @@ timer runs this with --alert-only: same heartbeat, alerts and --pause, no task t
 Usage: pythonw watchdog.py            one check (what the scheduled task runs)
        python watchdog.py --check     print the status, change nothing
        python watchdog.py --pause 60  no restarts/alerts for 60 minutes (--resume ends it)
-       python3 watchdog.py --alert-only   one check that only alerts (the VPS timer)
+       python3 watchdog.py --alert-only   one check that only alerts (the Linux timer)
 """
 
 from __future__ import annotations
@@ -96,7 +96,7 @@ def post_webhook(url: str, payload: dict) -> int:
 def real_env() -> dict:
     try:
         from dotenv import load_dotenv
-    except ImportError:  # the VPS timer runs on the host's Python; systemd passes server/.env
+    except ImportError:  # the Linux timer runs on the host's Python; systemd passes server/.env
         return dict(os.environ)
 
     load_dotenv(SERVER_DIR / ".env")
@@ -243,7 +243,7 @@ def message(plan: Plan, kind: str, state: dict, now: int, hb_ts, task, restart_r
     if kind == "remind" and state["down_since"]:
         first += f" (for {minutes(now - state['down_since'])})"
     if alert_only:
-        return f"{first}: {head}. Docker restarts it on its own; if this keeps coming, check `docker compose ps` on the VPS."
+        return f"{first}: {head}. Docker restarts it on its own; if this keeps coming, check `docker compose ps` where it runs."
     parts = [f"{first}: {head}; task '{TASK_NAME}' is {task or 'unknown (not found?)'}."]
     if restart_result is not None:
         ok, detail = restart_result

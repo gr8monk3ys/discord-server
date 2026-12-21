@@ -112,11 +112,11 @@ inside it, and the site job (the bun steps above) on every pull request and push
   categories by their "was" names, makes a category marked `public_mode_creates`, moves a layout
   channel sitting in another layout category into its own, drops the Onboarding options of retired
   games and archives their channels; read its dry run first). Roles the bot hands out must sit below it.
-- The live bot runs on the VPS in Docker (`/srv/front-desk/repo`, `docs/HOSTING.md`, "The live VPS"),
+- The live bot runs in Docker on one Linux host (`/srv/front-desk/repo`, `docs/HOSTING.md`, "The live host"),
   not on a PC. Never start a second copy anywhere with the same token: `bot/data/bot.lock` only
   protects one machine. On Windows, `run_bot.bat` and `server/install_watchdog.ps1` are for a
   rollback only.
-- On the VPS the checkout is root's and only `bot/data` is `frontdesk`'s, which the container writes
+- On that host the checkout is root's and only `bot/data` is `frontdesk`'s, which the container writes
   to too: don't work on files in there as root (it follows symlinks), go through the container. Leave
   the server's Minecraft files and containers alone. Before a long stop there, run
   `python3 server/watchdog.py --alert-only --pause 60` as `frontdesk`, or it alerts #mod-log.
