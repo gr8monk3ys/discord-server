@@ -17,6 +17,12 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- One mark for the server: a paper key tag with a handwritten "+1" on forest green replaces the serif
+  L on near-black, as the server icon, the favicon and the site's masthead. The listing banner, the
+  hero and the site's share image become the Front Desk's key rack, with one tag per game.
+  `assets/make_brand.py` draws them all and replaces `make_icon.py` and `listing/make_banner.py`; it
+  needs no Windows font. The bot and webhook avatars use the same green and paper. Discord shows the
+  new icon and avatars only after the owner uploads them.
 - The weekly auto game night moves to the one fixed night and runs without a host (owner,
   2026-12-14: he won't be there to run things). Front Desk makes a Saturday 17:00 event in the
   Lobby on Thursday at 12:00, for the week's most-played game, and it is on unless
@@ -169,6 +175,12 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- One mark for the server: a paper key tag with a handwritten "+1" on forest green replaces the serif
+  L on near-black, as the server icon, the favicon and the site's masthead. The listing banner, the
+  hero and the site's share image become the Front Desk's key rack, with one tag per game.
+  `assets/make_brand.py` draws them all and replaces `make_icon.py` and `listing/make_banner.py`; it
+  needs no Windows font. The bot and webhook avatars use the same green and paper. Discord shows the
+  new icon and avatars only after the owner uploads them.
 - The Minecraft bridge drops the server's old name, The Realms: the module is `monkey`
   (`cogs/monkey.py`, `logic/monkey.py`, cog `MonkeySmp`), its settings are `MONKEY_ADDRESS`,
   `MONKEY_RCON_HOST`, `MONKEY_RCON_PORT`, `MONKEY_RCON_PASSWORD` and `MONKEY_LOG_PATH` (the old
@@ -299,6 +311,12 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- One mark for the server: a paper key tag with a handwritten "+1" on forest green replaces the serif
+  L on near-black, as the server icon, the favicon and the site's masthead. The listing banner, the
+  hero and the site's share image become the Front Desk's key rack, with one tag per game.
+  `assets/make_brand.py` draws them all and replaces `make_icon.py` and `listing/make_banner.py`; it
+  needs no Windows font. The bot and webhook avatars use the same green and paper. Discord shows the
+  new icon and avatars only after the owner uploads them.
 - Landing page: the rules are generated from the `#rules` embed in `server/layout.py` (`logic.sitegen`,
   with a drift test); a short Monkey SMP section with the Season I date links to its own site; the FAQ
   explains the paid SMP pass, the "Lorenzo's Server" name and what the bot keeps; quieter copy, ink-in
@@ -427,6 +445,12 @@ pull request #21, reconstructed from the git history. Numbers in brackets are pu
 
 ### Changed
 
+- One mark for the server: a paper key tag with a handwritten "+1" on forest green replaces the serif
+  L on near-black, as the server icon, the favicon and the site's masthead. The listing banner, the
+  hero and the site's share image become the Front Desk's key rack, with one tag per game.
+  `assets/make_brand.py` draws them all and replaces `make_icon.py` and `listing/make_banner.py`; it
+  needs no Windows font. The bot and webhook avatars use the same green and paper. Discord shows the
+  new icon and avatars only after the owner uploads them.
 - The repo was renamed to `discord-server` and the roadmap extended beyond the first four
   bot modules [#1].
 - Front Desk Levels replaced the hosted Lurkr bot for XP and level roles [#5].

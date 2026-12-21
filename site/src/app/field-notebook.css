@@ -393,7 +393,7 @@ h3.label { font-family: var(--mono); font-size: 0.72rem; font-weight: 500; lette
 
 /* -------------------------------------------------------------------- hero */
 /* The masthead: the Display line with the pen on the promise, a muted thesis,
-   and the server's mark on a square plate at the right. */
+   and the server's mark, a key tag from the Front Desk, at the right. */
 .hero { width: 100%; padding: 0 16px; }
 @media (min-width: 640px) { .hero { padding: 0 24px; } }
 @media (min-width: 1024px) { .hero { padding: 0 32px; } }
@@ -414,12 +414,12 @@ h3.label { font-family: var(--mono); font-size: 0.72rem; font-weight: 500; lette
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pen); }
 .sep { color: color-mix(in srgb, var(--ink) 25%, transparent); }
 
-/* The plate: a square, hairline-bordered picture with a placard below. */
+/* The plate: the key tag on the bare page, with no frame of its own. */
 .plate { position: relative; width: 176px; }
 @media (min-width: 640px) { .plate { width: 208px; } }
 @media (min-width: 768px) { .plate { width: 100%; max-width: 300px; } }
-.plate-frame { position: relative; aspect-ratio: 1 / 1; border: 1px solid var(--hairline); }
-.plate-frame .icon { width: 100%; height: 100%; object-fit: cover; }
+.plate-frame { position: relative; }
+.plate-frame .icon { width: 100%; }
 
 /* ---------------------------------------------------------------- sections */
 /* The ledger: a sticky heading rail on the left (280-360px), the entries on

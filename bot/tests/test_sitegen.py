@@ -170,7 +170,7 @@ def test_site_assets_referenced_exist():
     refs = set()
     for path in site_files((".ts", ".tsx")):
         refs |= set(re.findall(r'/(img/[\w.-]+\.(?:png|svg|webp))["`]', path.read_text(encoding="utf-8")))
-    assert {"img/cursive.svg", "img/favicon.png", "img/server-icon.png", "img/server-icon.webp", "img/og.png"} <= refs
+    assert {"img/cursive.svg", "img/favicon.png", "img/server-icon.png", "img/key-tag.webp", "img/og.png"} <= refs
     for ref in refs:
         assert (SITE / "public" / ref).is_file(), ref
 

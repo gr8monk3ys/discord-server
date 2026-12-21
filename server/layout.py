@@ -290,7 +290,7 @@ CATEGORIES = [
 AFK_TIMEOUT_SECONDS = 900  # 1, 5, 15, 30 or 60 minutes are the allowed values
 
 # Optional: path to a square PNG/JPG to use as the server icon (relative to
-# this folder). assets/make_icon.py draws the Field Notebook one.
+# this folder). assets/make_brand.py draws the key tag.
 ICON_PATH = "../assets/server-icon.png"
 
 # ---------------------------------------------------------------- posts

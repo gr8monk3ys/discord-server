@@ -71,7 +71,7 @@ faint grain, one pen (Forest Ink `#184e35`, `#42a979` at night), sand hairlines 
 Lorenzo Hand (the owner's own handwriting, `src/fonts/LorenzoHand-Bold.woff2`) for headings,
 with Fraunces behind it for any glyph it lacks, Instrument Sans for reading and IBM Plex Mono for the small uppercase wall
 labels. The structure is the main site's too: the same header (cursive wordmark at the left, which
-links back to lscaturchio.xyz; nav pill; theme toggle), a masthead with a square plate, ledger
+links back to lscaturchio.xyz; nav pill; theme toggle), a masthead with the server's key tag at the right, ledger
 sections with a sticky wall-label rail, and the site-map footer. `public/img/cursive.svg` is a
 copy of that repo's `public/cursive.svg`. The fonts are the cuts next/font serves there (Fraunces
 without the optical-size axis), with the metric-matched fallbacks it generates.

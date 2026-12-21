@@ -1,5 +1,5 @@
 """Custom emoji pack for the server, in the Field Notebook style of the server icon and the
-bot avatars (../make_icon.py, ../make_bot_avatars.py).
+bot avatars (../make_brand.py, ../make_bot_avatars.py).
 
     python make_emoji.py        # writes emoji/<name>.png (128x128, transparent corners)
 

@@ -56,7 +56,10 @@ page says so instead of inflating it.
 - Name: Chill Gamers. Tagline in use: "Chill gamers. No tryhards, no toxicity."
 - Voice: plain, softer but honest, short sentences. No emoji on the site (owner, 2026-10-12: "the
   emojis look ass"). No hype, no invented activity.
-- Assets: `site/img/server-icon.png`, `site/img/cursive.svg` (owner wordmark), `site/img/og.png`.
+- Mark: the Front Desk's key tag, a fob with a handwritten "+1" (room for one more), paper on forest
+  green or the reverse. `assets/make_brand.py` draws every picture of it: the server icon, the listing banners, the
+  favicon, `site/public/img/key-tag.webp` and the share image. `site/public/img/cursive.svg` is the
+  owner's wordmark.
 
 ## Evidence on Hand
 
