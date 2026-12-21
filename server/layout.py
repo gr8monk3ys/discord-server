@@ -578,7 +578,7 @@ POSTS = {
                 "**What to test**",
                 "`01`  Buy, sell, list and bid in the shop and auction house, and tell us what's too cheap or "
                 "too pricey.",
-                "`02`  Fight, lose hearts, withdraw them and try a revive.",
+                "`02`  Fight, lose hearts, withdraw only hearts above the starting 10 and try a revive.",
                 "`03`  Claim a base with a golden shovel, trust a friend, then try to grief it. You shouldn't "
                 "be able to.",
                 "`04`  Join on Bedrock from a phone, tablet or console and check every menu works with taps.",

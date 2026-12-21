@@ -77,7 +77,7 @@ The beta world is **wiped when the beta ends**. Nothing you earn carries into Se
 
 **What testers do**
 🛒 Buy, sell, list and bid in the shop and auction house, and tell us what's too cheap or too pricey.
-❤️ Fight, lose hearts, withdraw them and try a revive.
+❤️ Fight, lose hearts, withdraw only hearts above the starting 10 and try a revive.
 🏠 Claim a base, trust a friend, then try to grief it. You shouldn't be able to.
 📱 Join from a phone, tablet or console and check every menu works with taps.
 🐛 Post bugs in #🚩・smp-forum with the Bug tag. Dupes go in a private ticket in #🆘・help, never in public.
@@ -85,8 +85,6 @@ The beta world is **wiped when the beta ends**. Nothing you earn carries into Se
 **How to sign up**
 Fill in the form by **Friday 22 January**: [SIGN-UP LINK]
 It takes about two minutes. We'll pick a mix of Java and Bedrock players, and if you're in, you'll get the @Beta Tester role before 25 January, and the address when the beta opens.
-
-Help us break it now, so it doesn't break on launch night.
 ```
 
 No tester reward is promised. A "Beta Tester tag in Season 1" line would be a promise; add one only if it's
