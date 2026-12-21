@@ -5,6 +5,7 @@ commands posts. Fake guilds only, no Discord."""
 
 import asyncio
 import re
+from pathlib import Path
 
 import discord
 import pytest
@@ -605,5 +606,9 @@ def test_the_beta_post_fits_and_sends_bugs_and_dupes_to_the_right_place():
     assert "{#smp-forum}" in text and "Bug" in text  # bugs: the forum's Bug tag
     assert "{#help}" in text and "dupe" in text.lower()  # dupes: a private ticket, never in public
     assert "wiped" in text  # nothing carries into Season 1
+    announcement = (Path(__file__).parents[2] / "docs" / "MONKEY_SMP_BETA.md").read_text(encoding="utf-8")
+    copy = [*text.splitlines(), *announcement.split("```")[1].splitlines()]
+    labelled = [line for line in copy if re.match(r"(?:(?!\*\*)\S+ +)?(?:\*\*[^*]+:\*\*|[A-Z][\w ]{0,30}: )", line)]
+    assert not labelled, f"write these as plain sentences, without a 'Label:' lead-in: {labelled}"
     # The address may move to a new domain before launch: staff post it by hand, so no stale one gets pinned.
     assert "lscaturchio" not in text and "19132" not in text

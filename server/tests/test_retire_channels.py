@@ -38,6 +38,7 @@ def read(name):
 
 # Roles layout.py gained after the snapshot was taken (Monkey SMP's closed beta, December 2026).
 ROLES_ADDED_SINCE = ("Beta Tester",)
+CHANNELS_ADDED_SINCE = {"🧪・smp-beta": "04 · monkey smp"}  # name: category
 
 
 def live_server():
@@ -62,6 +63,8 @@ def live_server():
                                            permissions_for=lambda me: discord.Permissions.all()))
             else:
                 g.add_text(spec["name"], cat)
+    for name, category in CHANNELS_ADDED_SINCE.items():
+        g.add_text(name, next(c for c in g.categories if c.name == category))
     channels = {c.name: c for c in g.channels}
     roles = {r.name: r for r in g.roles}
     ob = read("onboarding")
@@ -251,15 +254,18 @@ def test_a_channel_the_layout_still_lists_is_never_hidden(monkeypatch, capsys):
     assert category_of(guild, "💬・general") == "02 · the lobby" and not channel(guild, "💬・general").edits
 
 
-def test_retiring_the_beta_channel_as_documented_archives_it(monkeypatch):
+def test_retiring_the_beta_channel_as_documented_passes_the_cut_checks(monkeypatch, capsys):
+    """docs/MONKEY_SMP_BETA.md step 7: the checks above must still pass once a channel newer than
+    before_cut/ moves from CATEGORIES to RETIRED_CHANNELS."""
     beta = "🧪・smp-beta"
-    guild = live_server()
-    guild.add_text(beta, next(c for c in guild.categories if c.name == "04 · monkey smp"))
     categories = [{**c, "channels": [s for s in c["channels"] if s["name"] != beta]} for c in layout.CATEGORIES]
+    retired = list(dict.fromkeys([*layout.RETIRED_CHANNELS, beta]))
     monkeypatch.setattr(layout, "CATEGORIES", categories)
-    monkeypatch.setattr(layout, "RETIRED_CHANNELS", [*layout.RETIRED_CHANNELS, beta])
-    asyncio.run(public_mode.PublicMode(guild, apply=True).retire_channels())
-    assert category_of(guild, beta) == ARCHIVE
+    monkeypatch.setattr(layout, "RETIRED_CHANNELS", retired)
+    monkeypatch.setitem(globals(), "HIDDEN", [*retired, *MERGED_CHANNELS])
+    test_retired_channels_are_named_nowhere_else_and_exist_on_the_server()
+    test_dry_run_prints_every_line_and_changes_nothing(capsys)
+    test_apply_takes_them_off_onboarding_then_hides_them_and_deletes_nothing()
 
 
 def test_the_step_is_safe_on_a_server_with_nothing():

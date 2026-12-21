@@ -569,19 +569,19 @@ POSTS = {
             [
                 "Thanks for testing. You're here to help us break Season 1 before it opens.",
                 "",
-                "**When:** the beta runs Monday 25 January to Thursday 28 January, right after Season I ends "
+                "The beta runs Monday 25 January to Thursday 28 January, right after Season I ends "
                 "on 23 January.",
-                "**Where:** staff post the beta server's address in this channel when it opens. Java and "
+                "Staff post the beta server's address in this channel when it opens. Java and "
                 "Bedrock both work, no mods.",
                 "**The world is wiped when the beta ends.** Nothing you earn carries into Season 1.",
                 "",
                 "**What to test**",
-                "`01`  The shop and auction house: buy, sell, list, bid. Tell us what's too cheap or too "
-                "pricey.",
-                "`02`  Hearts: fight, lose hearts, withdraw them, try a revive.",
-                "`03`  Claims: claim a base with a golden shovel, trust a friend, then try to grief it. You "
-                "shouldn't be able to.",
-                "`04`  Bedrock: join from a phone, tablet or console and check every menu works with taps.",
+                "`01`  Buy, sell, list and bid in the shop and auction house, and tell us what's too cheap or "
+                "too pricey.",
+                "`02`  Fight, lose hearts, withdraw them and try a revive.",
+                "`03`  Claim a base with a golden shovel, trust a friend, then try to grief it. You shouldn't "
+                "be able to.",
+                "`04`  Join on Bedrock from a phone, tablet or console and check every menu works with taps.",
                 "",
                 "**Reporting**",
                 "Bugs go in {#smp-forum} with the Bug tag: what you did, what happened, Java or Bedrock. "

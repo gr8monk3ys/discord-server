@@ -65,9 +65,9 @@ For 📣・announcements. It fits one message (about 1,600 characters). Replace 
 Season 1 launches **Saturday 30 January, 5 PM Pacific / 8 PM Eastern**. Before that, we need testers.
 
 **What's new**
-🪙 Economy SMP: a server shop, an auction house and player trading. Everyone starts broke.
-❤️ Lifesteal: outside safe zones, a kill steals a heart. You start with 10 and can hold 20.
-🏠 Claims: a golden shovel protects your base from griefing and theft, though not from fights.
+🪙 The economy SMP has a server shop, an auction house and player trading. Everyone starts broke.
+❤️ With lifesteal, a kill outside safe zones steals a heart. You start with 10 and can hold 20.
+🏠 A golden shovel claims your base and protects it from griefing and theft, though not from fights.
 📱 Java and Bedrock with no mods, so phone, console and PC all play in the same jungle.
 🆓 Free to play. The store is cosmetic only and nothing you can buy gives an edge.
 
