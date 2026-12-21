@@ -235,9 +235,15 @@ def test_rank_card_bad_avatar_falls_back():
     assert img.size == (900, 260)
 
 
-def test_rank_card_bar_fill_uses_pen_color():
+def test_rank_card_is_the_same_key_tag_as_the_welcome_card():
+    img = _png(L.render_rank_card("A", None, None, level=1, rank=1, into=10, needed=155, total=110)).convert("RGBA")
+    assert img.getpixel((0, 0))[3] == 0
+    assert img.getpixel((L.CARD_WIDTH // 2, 24)) == L.C.TAG + (255,)
+
+
+def test_rank_card_bar_fills_with_paper():
     full = _png(L.render_rank_card("A", None, None, level=1, rank=1, into=150, needed=155, total=250)).convert("RGB")
     empty = _png(L.render_rank_card("A", None, None, level=1, rank=1, into=0, needed=155, total=100)).convert("RGB")
     x, y = L.BAR_RIGHT - 20, (L.BAR_TOP + L.BAR_BOTTOM) // 2
-    assert full.getpixel((x, y)) == L.PEN
-    assert empty.getpixel((x, y)) != L.PEN
+    assert full.getpixel((x, y)) == L.C.PAPER
+    assert empty.getpixel((x, y)) != L.C.PAPER

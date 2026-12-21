@@ -142,12 +142,27 @@ def test_render_without_member_count_or_server_name():
     assert decode(cards.render_card("Alex", None, "", None)).size == (1100, 400)
 
 
-def test_render_is_dark_with_an_accent():
-    img = decode(cards.render_card("Alex", 7, "Chill Gaming", None)).convert("RGB")
-    r, g, b = img.getpixel((cards.WIDTH - 40, cards.HEIGHT // 2))
-    assert max(r, g, b) < 70  # dark ground
-    colors = {img.getpixel((x, 200)) for x in range(0, 12)}
-    assert any(abs(c[0] - 0x42) < 25 and abs(c[1] - 0xA9) < 25 and abs(c[2] - 0x79) < 25 for c in colors)
+def test_render_is_a_key_tag_on_a_clear_background():
+    img = decode(cards.render_card("Alex", 2, "Server", None)).convert("RGBA")
+    # The corners and the punched hole show the chat behind the card, in light and dark themes.
+    for spot in [(0, 0), (cards.WIDTH - 1, 0), (0, cards.HEIGHT - 1), (cards.WIDTH - 1, cards.HEIGHT - 1),
+                 (cards.HOLE_CENTER[0] + 10, cards.HOLE_CENTER[1] + 8)]:
+        assert img.getpixel(spot)[3] == 0, spot
+    assert img.getpixel((cards.WIDTH // 2, 40)) == cards.TAG + (255,)
+    colors = {c for _, c in img.getcolors(maxcolors=1 << 20)}
+    assert cards.PAPER + (255,) in colors  # the writing
+
+
+def test_the_number_is_only_drawn_when_known():
+    with_number = decode(cards.render_card("Alex", 88, "", None)).convert("RGBA")
+    without = decode(cards.render_card("Alex", None, "", None)).convert("RGBA")
+    box = (cards.NUMBER_RIGHT - 120, 120, cards.NUMBER_RIGHT, 260)
+    assert with_number.crop(box).getcolors(1 << 16) != without.crop(box).getcolors(1 << 16)
+
+
+@pytest.mark.parametrize("name, handwritten", [("Mossy Pete", True), ("Zoë", False), ("李小龍", False), ("שלום", False)])
+def test_names_are_handwritten_only_when_the_hand_has_every_letter(name, handwritten):
+    assert (cards.name_script(name) == cards.HAND) is handwritten
 
 
 def test_fonts_load_or_fall_back():

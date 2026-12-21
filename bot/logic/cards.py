@@ -1,6 +1,7 @@
-"""Welcome cards: who gets one, and drawing the 1100x400 PNG in the Field Notebook look
-(forest-green pen on a dark, grainy page). Pure: no Discord, no network; render_card is
-CPU-bound, so callers run it in a thread.
+"""Welcome cards: who gets one, and drawing the 1100x400 PNG: a hotel key tag from the Front
+Desk, forest green with the member's name in the owner's handwriting and their member number
+where the room number goes. The background is clear, so the tag hangs in the chat in both Discord
+themes. Pure: no Discord, no network; render_card is CPU-bound, so callers run it in a thread.
 
 Names can be anything Discord allows, so the text is cleaned before drawing: compatibility
 forms fold to plain letters (fullwidth, "math bold"), control and format characters go
@@ -16,16 +17,17 @@ import unicodedata
 from pathlib import Path
 from typing import Callable
 
-from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps, features
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps, features
 
 log = logging.getLogger(__name__)
 
 WIDTH, HEIGHT = 1100, 400
-AVATAR_SIZE = 220
-AVATAR_CENTER = (215, 200)
-TEXT_X = 380
-TEXT_RIGHT = WIDTH - 70
-NAME_BASELINE = 262  # names sit on one baseline whatever their script or size
+AVATAR_SIZE = 200
+AVATAR_CENTER = (268, 200)
+TEXT_X = 404
+NUMBER_RIGHT = WIDTH - 116  # the member number ends here; the name stops short of it
+NAME_BASELINE = 238  # names sit on one baseline whatever their script or size
+HOLE_CENTER = (112, HEIGHT // 2)
 MAX_AVATAR_PIXELS = 4096 * 4096  # refuse anything absurd before decoding it
 
 # Field Notebook, night side (theme/field-notebook.theme.css)
@@ -38,12 +40,21 @@ INK_FAINT = (118, 124, 135)
 PEN = (0x42, 0xA9, 0x79)  # the one pen
 PEN_TEXT = (11, 26, 18)
 
+# The key tag
+TAG = (31, 102, 71)
+TAG_EDGE = (112, 160, 138)  # the line engraved inside the edge
+PAPER = (249, 248, 245)  # the site's page
+PAPER_DIM = (196, 215, 204)
+STEEL = (171, 176, 186)  # the key ring
+
 FONT_DIR = Path(__file__).resolve().parents[1] / "assets" / "fonts"
 FONTS = {  # script -> file; each ships with its OFL licence next to it
     "latin": "IBMPlexSans-Variable.ttf",
     "arabic": "NotoSansArabic-Variable.ttf",
     "hebrew": "NotoSansHebrew-Variable.ttf",
 }
+HAND = "hand"  # the owner's own handwriting, as on the site; basic Latin only
+HAND_FILE = "LorenzoHand-Bold.ttf"
 REMOVE_CATEGORIES = {"Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp"}
 ELLIPSIS = "…"
 
@@ -131,7 +142,7 @@ def initial(name: str | None) -> str:
 @functools.lru_cache(maxsize=64)
 def load_font(size: int, bold: bool = False, script: str = "latin"):
     """The shipped font for `script` at `size`, or Pillow's default font if it's missing."""
-    path = FONT_DIR / FONTS.get(script, FONTS["latin"])
+    path = FONT_DIR / (HAND_FILE if script == HAND else FONTS.get(script, FONTS["latin"]))
     try:
         engine = ImageFont.Layout.RAQM if features.check("raqm") else ImageFont.Layout.BASIC
         font = ImageFont.truetype(str(path), size, layout_engine=engine)
@@ -192,6 +203,24 @@ def pick_script(text: str, size: int, bold: bool = True) -> str:
     return best
 
 
+def name_script(text: str, size: int = 72) -> str:
+    """The handwriting if it has every letter of `text`, else the font that has the most of it."""
+    hand = load_font(size, True, HAND)
+    if text and all(can_draw(hand, ch) for ch in text):
+        return HAND
+    return pick_script(text, size)
+
+
+def shown_name(name: str | None, alt_name: str | None, size: int = 72) -> str:
+    """The first of `name` and `alt_name` with something left to draw, cleaned, or ""."""
+    for candidate in (name, alt_name):
+        script = pick_script(candidate or "", size)
+        cleaned = clean_text(candidate, functools.partial(can_draw, load_font(size, True, script)))
+        if cleaned:
+            return cleaned
+    return ""
+
+
 # ---------------------------------------------------------------- drawing
 def _supersampled_circle(size: int, scale: int = 4) -> Image.Image:
     big = Image.new("L", (size * scale, size * scale), 0)
@@ -227,90 +256,108 @@ def initial_avatar(letter: str, size: int = AVATAR_SIZE) -> Image.Image:
     return img
 
 
-def _page() -> Image.Image:
-    """Dark page with a faint dot grid and generated grain."""
-    page = Image.new("RGB", (WIDTH, HEIGHT), GROUND)
-    draw = ImageDraw.Draw(page)
-    for y in range(20, HEIGHT, 24):
-        for x in range(36, WIDTH, 24):
-            draw.point((x, y), fill=DOTS)
-            draw.point((x + 1, y), fill=DOTS)
-    try:
-        # Grain: noise centred on 128, squashed to about +-6 levels, added around the ground.
-        noise = Image.effect_noise((WIDTH, HEIGHT), 24).point(lambda v: 128 + (v - 128) // 4)
-        page = ImageChops.add(page, Image.merge("RGB", [noise] * 3), scale=1.0, offset=-128)
-    except Exception:  # grain is decoration
-        pass
-    # Soft vignette towards the right so the text block reads as the lit part of the page.
-    shade = Image.linear_gradient("L").rotate(90).resize((WIDTH, HEIGHT)).point(lambda v: v // 14)
-    page = ImageChops.subtract(page, Image.merge("RGB", [shade] * 3))
-    return page
+@functools.lru_cache(maxsize=8)
+def _tag_mask(width: int, height: int, left: int, hole: tuple[int, int], inset: int = 0) -> Image.Image:
+    """The key tag's outline as an alpha mask: a long six-sided fob with soft corners and a hole."""
+    scale, pad = 2, height // 5  # the padding keeps the blur from flattening corners at the edge
+    w, h = width * scale, height * scale
+    shoulder, edge = int(h * 0.3), (4 + inset) * scale
+    x0, x1, middle = left * scale + inset * scale, w - edge, h // 2
+    points = [(x0, middle), (x0 + shoulder, edge), (x1 - shoulder, edge), (x1, middle),
+              (x1 - shoulder, h - edge), (x0 + shoulder, h - edge)]
+    big = Image.new("L", (w + 2 * pad, h + 2 * pad), 0)
+    ImageDraw.Draw(big).polygon([(x + pad, y + pad) for x, y in points], fill=255)
+    # Blur then threshold rounds every corner by the same amount.
+    big = big.filter(ImageFilter.GaussianBlur(h * 0.05)).point(lambda v: 255 if v > 127 else 0)
+    big = big.crop((pad, pad, pad + w, pad + h))
+    if not inset:
+        r, hx, hy = int(h * 0.05), hole[0] * scale, hole[1] * scale
+        ImageDraw.Draw(big).ellipse((hx - r, hy - r, hx + r, hy + r), fill=0)
+    return big.resize((width, height), Image.Resampling.LANCZOS)
 
 
-def _fit_name(name: str) -> tuple[str, object]:
-    """(text, font) for the big name line: shrink first, then truncate."""
-    width = TEXT_RIGHT - TEXT_X
-    script = pick_script(name, 72)
-    for size in (72, 64, 56, 50):
-        font = load_font(size, True, script)
+def key_tag(width: int, height: int, left: int, hole: tuple[int, int]) -> Image.Image:
+    """An empty key tag on a clear background, on its ring. `left` is where the tag starts; the
+    ring takes the room before it."""
+    card = Image.new("RGBA", (width, height), TAG + (0,))
+    ring = Image.new("L", (width * 3, height * 3), 0)
+    r = int(height * 0.13)
+    cx, cy = hole[0] - r, hole[1]
+    box = tuple(3 * v for v in (cx - r, cy - r, cx + r, cy + r))
+    ImageDraw.Draw(ring).ellipse(box, outline=255, width=3 * max(4, height // 44))
+    ring = ring.resize((width, height), Image.Resampling.LANCZOS)
+    steel = Image.new("RGBA", (width, height), STEEL + (255,))
+    card.paste(steel, (0, 0), ring)  # the half of the ring behind the tag
+    body = Image.new("RGBA", (width, height), TAG + (255,))
+    inset = max(8, height // 26)
+    outer = _tag_mask(width, height, left, hole, inset)
+    inner = _tag_mask(width, height, left, hole, inset + max(2, height // 130))
+    body.paste(Image.new("RGBA", (width, height), TAG_EDGE + (255,)), (0, 0), ImageChops.subtract(outer, inner))
+    card.paste(body, (0, 0), _tag_mask(width, height, left, hole))
+    front = ring.copy()
+    front.paste(0, (0, cy, width, height))
+    card.paste(steel, (0, 0), front)  # and the half in front
+    return card
+
+
+def paste_face(card: Image.Image, face: Image.Image, center: tuple[int, int], size: int) -> None:
+    """A round avatar with a paper rim."""
+    cx, cy = center
+    rim = size + 12
+    card.paste(Image.new("RGBA", (rim, rim), PAPER + (255,)), (cx - rim // 2, cy - rim // 2), _supersampled_circle(rim))
+    card.paste(face, (cx - size // 2, cy - size // 2), _supersampled_circle(size))
+
+
+def fit_name(name: str, width: float, sizes: tuple[int, ...]) -> tuple[str, object]:
+    """(text, font) for a name line: the handwriting where it can, shrunk first, then cut short.
+    `sizes` are for the printed fonts; the handwriting is lighter, so it is set larger."""
+    script = name_script(name)
+    scale = 1.35 if script == HAND else 1
+    for size in sizes:
+        font = load_font(round(size * scale), True, script)
         if font.getlength(name) <= width:
             return name, font
-    font = load_font(50, True, script)
+    font = load_font(round(sizes[-1] * scale), True, script)
     return fit_text(name, font.getlength, width), font
+
+
+def draw_number(draw: ImageDraw.ImageDraw, number: int, caption: str, right: int, baseline: int, size: int) -> int:
+    """The room-number spot: a handwritten number with its caption centred below. Returns the left
+    edge of whichever is wider."""
+    text, small = f"{number:,}", load_font(round(size * 0.19))
+    font = load_font(size if len(text) < 4 else round(size * 0.62), True, HAND)
+    width = max(font.getlength(text), small.getlength(caption))
+    center = right - width / 2
+    draw.text((center, baseline), text, font=font, fill=PAPER, anchor="ms")
+    draw.text((center, baseline + round(size * 0.33)), caption, font=small, fill=PAPER_DIM, anchor="ms")
+    return int(right - width)
 
 
 def render_card(name: str | None, member_count: int | None, server_name: str | None,
                 avatar: bytes | None, alt_name: str | None = None) -> bytes:
     """The welcome card as PNG bytes. `alt_name` (e.g. the username) is used if nothing in
     `name` is drawable."""
-    page = _page()
-    draw = ImageDraw.Draw(page)
+    card = key_tag(WIDTH, HEIGHT, 56, HOLE_CENTER)
+    draw = ImageDraw.Draw(card)
 
-    # The pen: a spine down the left edge and a short rule under the label.
-    draw.rectangle((0, 0, 9, HEIGHT), fill=PEN)
+    shown = shown_name(name, alt_name)
+    face = decode_avatar(avatar) or initial_avatar(initial(shown))
+    paste_face(card, face, AVATAR_CENTER, AVATAR_SIZE)
 
-    # Avatar, ringed in the pen colour.
-    face = decode_avatar(avatar)
-    shown = None
-    for candidate in (name, alt_name):
-        script = pick_script(candidate or "", 72)
-        cleaned = clean_text(candidate, functools.partial(can_draw, load_font(72, True, script)))
-        if cleaned:
-            shown = cleaned
-            break
-    if face is None:
-        face = initial_avatar(initial(shown))
-    cx, cy = AVATAR_CENTER
-    ring = AVATAR_SIZE + 16
-    ring_img = Image.new("RGBA", (ring, ring), PEN + (255,))
-    page.paste(ring_img, (cx - ring // 2, cy - ring // 2), _supersampled_circle(ring))
-    gap = AVATAR_SIZE + 6
-    page.paste(Image.new("RGB", (gap, gap), GROUND), (cx - gap // 2, cy - gap // 2), _supersampled_circle(gap))
-    page.paste(face.convert("RGB"), (cx - AVATAR_SIZE // 2, cy - AVATAR_SIZE // 2),
-               _supersampled_circle(AVATAR_SIZE))
+    text_right = NUMBER_RIGHT
+    if member_label(member_count):
+        text_right = draw_number(draw, member_count, "member", NUMBER_RIGHT, 240, 150) - 36
+    width = text_right - TEXT_X
 
-    # Label: NEW ARRIVAL · SERVER
-    label_font = load_font(22, True)
-    server = clean_text(server_name, functools.partial(can_draw, label_font)).upper()
-    label = "NEW ARRIVAL" + (f"  ·  {server}" if server else "")
-    label = fit_text(label, label_font.getlength, TEXT_RIGHT - TEXT_X)
-    draw.text((TEXT_X, 92), label, font=label_font, fill=INK_FAINT)
-    draw.rectangle((TEXT_X, 128, TEXT_X + 44, 131), fill=PEN)
+    draw.text((TEXT_X, 142), "Welcome in,", font=load_font(34), fill=PAPER_DIM, anchor="ls")
+    text, font = fit_name(shown or "stranger", width, (74, 62, 52, 44))
+    draw.text((TEXT_X, NAME_BASELINE), text, font=font, fill=PAPER, anchor="ls")
 
-    # "Welcome," then the name, big.
-    if shown:
-        draw.text((TEXT_X, 148), "Welcome,", font=load_font(36), fill=INK_MUTED)
-        text, font = _fit_name(shown)
-        draw.text((TEXT_X - 3, NAME_BASELINE), text, font=font, fill=INK, anchor="ls")
-    else:
-        draw.text((TEXT_X - 3, NAME_BASELINE), "Welcome", font=load_font(72, True), fill=INK, anchor="ls")
-
-    # Member number in the pen, with a hairline above it.
-    draw.line((TEXT_X, 300, TEXT_RIGHT, 300), fill=HAIRLINE, width=2)
-    number = member_label(member_count)
-    if number:
-        draw.text((TEXT_X, 316), number, font=load_font(30, True), fill=PEN)
+    small = load_font(28)
+    server = clean_text(server_name, functools.partial(can_draw, small))
+    if server:
+        draw.text((TEXT_X, 296), fit_text(server, small.getlength, width), font=small, fill=PAPER_DIM, anchor="ls")
 
     buf = io.BytesIO()
-    page.save(buf, "PNG", optimize=True)
+    card.save(buf, "PNG", optimize=True)
     return buf.getvalue()

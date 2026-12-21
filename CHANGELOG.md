@@ -17,6 +17,11 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- Welcome cards and `/rank` cards are drawn as a hotel key tag from the Front Desk instead of a dark
+  rectangle: forest green on a clear background, so the tag's shape shows in both Discord themes,
+  with the name in Lorenzo Hand (`bot/assets/fonts/LorenzoHand-Bold.ttf`, the site's heading face)
+  and the member number, or the level, where a room number goes. A name with a letter the hand
+  lacks is set in the shipped fonts as before.
 - The weekly auto game night moves to the one fixed night and runs without a host (owner,
   2026-12-14: he won't be there to run things). Front Desk makes a Saturday 17:00 event in the
   Lobby on Thursday at 12:00, for the week's most-played game, and it is on unless

@@ -7,12 +7,11 @@ avatar handling) from logic.cards, so both look like one set."""
 
 from __future__ import annotations
 
-import functools
 import io
 from collections.abc import Iterable
 
 import discord
-from PIL import Image, ImageDraw
+from PIL import ImageDraw
 
 import config
 from logic import cards as C
@@ -155,45 +154,15 @@ class Limiter:
 
 # ---------------------------------------------------------------- rank card
 CARD_WIDTH, CARD_HEIGHT = 900, 260
-CARD_AVATAR = 168
-CARD_AVATAR_CENTER = (138, 130)
-TEXT_X = 262
-TEXT_RIGHT = CARD_WIDTH - 52
+CARD_AVATAR = 128
+CARD_AVATAR_CENTER = (170, 130)
+CARD_HOLE = (74, 130)
+TEXT_X = 260
+TEXT_RIGHT = CARD_WIDTH - 88  # the level ends here; the name and the bar stop short of it
 NAME_BASELINE = 118
-BAR_TOP, BAR_BOTTOM = 158, 184
-BAR_LEFT, BAR_RIGHT = TEXT_X, TEXT_RIGHT
-PEN = C.PEN
-BAR_TRACK = (34, 37, 43)
-
-
-def _page() -> Image.Image:
-    """The welcome card's dark page with its dot grid, at rank-card size."""
-    page = Image.new("RGB", (CARD_WIDTH, CARD_HEIGHT), C.GROUND)
-    draw = ImageDraw.Draw(page)
-    for y in range(20, CARD_HEIGHT, 24):
-        for x in range(36, CARD_WIDTH, 24):
-            draw.point((x, y), fill=C.DOTS)
-            draw.point((x + 1, y), fill=C.DOTS)
-    return page
-
-
-def _shown_name(name: str | None, alt_name: str | None, size: int) -> str:
-    for candidate in (name, alt_name):
-        script = C.pick_script(candidate or "", size)
-        cleaned = C.clean_text(candidate, functools.partial(C.can_draw, C.load_font(size, True, script)))
-        if cleaned:
-            return cleaned
-    return ""
-
-
-def _fit_name(name: str, width: float):
-    script = C.pick_script(name, 48)
-    for size in (48, 42, 36):
-        font = C.load_font(size, True, script)
-        if font.getlength(name) <= width:
-            return name, font
-    font = C.load_font(36, True, script)
-    return C.fit_text(name, font.getlength, width), font
+BAR_TOP, BAR_BOTTOM = 146, 168
+BAR_LEFT, BAR_RIGHT = TEXT_X, TEXT_RIGHT - 160
+BAR_TRACK = (22, 74, 51)
 
 
 def _rounded_bar(draw: ImageDraw.ImageDraw, box, fill) -> None:
@@ -206,50 +175,30 @@ def _rounded_bar(draw: ImageDraw.ImageDraw, box, fill) -> None:
 
 def render_rank_card(name: str | None, alt_name: str | None, avatar: bytes | None, *, level: int,
                      rank: int | None, into: int, needed: int, total: int) -> bytes:
-    """The rank card as PNG bytes: avatar, name, level, rank position and the XP bar."""
-    page = _page()
-    draw = ImageDraw.Draw(page)
-    draw.rectangle((0, 0, 7, CARD_HEIGHT), fill=PEN)  # the pen spine
+    """The rank card as PNG bytes: the welcome card's key tag, with the level where the member
+    number was, and the XP bar under the name."""
+    card = C.key_tag(CARD_WIDTH, CARD_HEIGHT, 36, CARD_HOLE)
+    draw = ImageDraw.Draw(card)
 
-    shown = _shown_name(name, alt_name, 48)
+    shown = C.shown_name(name, alt_name, 48)
     face = C.decode_avatar(avatar, CARD_AVATAR) or C.initial_avatar(C.initial(shown), CARD_AVATAR)
-    cx, cy = CARD_AVATAR_CENTER
-    ring = CARD_AVATAR + 12
-    page.paste(Image.new("RGB", (ring, ring), PEN), (cx - ring // 2, cy - ring // 2), C._supersampled_circle(ring))
-    gap = CARD_AVATAR + 4
-    page.paste(Image.new("RGB", (gap, gap), C.GROUND), (cx - gap // 2, cy - gap // 2), C._supersampled_circle(gap))
-    page.paste(face.convert("RGB"), (cx - CARD_AVATAR // 2, cy - CARD_AVATAR // 2),
-               C._supersampled_circle(CARD_AVATAR))
+    C.paste_face(card, face, CARD_AVATAR_CENTER, CARD_AVATAR)
+    C.draw_number(draw, level, "level", TEXT_RIGHT, 158, 104)
 
-    # Right side, top: LEVEL n in the pen; left of it the label.
-    level_font = C.load_font(40, True)
-    level_text = f"LEVEL {level}"
-    level_w = level_font.getlength(level_text)
-    draw.text((TEXT_RIGHT, 30), level_text, font=level_font, fill=PEN, anchor="ra")
-    label_font = C.load_font(18, True)
-    label = "RANK " + (f"#{rank:,}" if rank else "—")
-    label = C.fit_text(label, label_font.getlength, TEXT_RIGHT - TEXT_X - level_w - 24)
-    draw.text((TEXT_X, 40), label, font=label_font, fill=C.INK_FAINT)
-    draw.rectangle((TEXT_X, 66, TEXT_X + 36, 68), fill=PEN)
+    text, font = C.fit_name(shown or "Member", BAR_RIGHT - BAR_LEFT, (46, 40, 34))
+    draw.text((TEXT_X, NAME_BASELINE), text, font=font, fill=C.PAPER, anchor="ls")
 
-    # Name, big.
-    name_width = TEXT_RIGHT - TEXT_X
-    if shown:
-        text, font = _fit_name(shown, name_width)
-        draw.text((TEXT_X - 2, NAME_BASELINE), text, font=font, fill=C.INK, anchor="ls")
-    else:
-        draw.text((TEXT_X - 2, NAME_BASELINE), "Member", font=C.load_font(48, True), fill=C.INK, anchor="ls")
-
-    # XP bar.
     _rounded_bar(draw, (BAR_LEFT, BAR_TOP, BAR_RIGHT, BAR_BOTTOM), BAR_TRACK)
     filled = int((BAR_RIGHT - BAR_LEFT) * fraction(into, needed))
     if filled >= BAR_BOTTOM - BAR_TOP:  # a sliver narrower than the bar is tall would look odd
-        _rounded_bar(draw, (BAR_LEFT, BAR_TOP, BAR_LEFT + filled, BAR_BOTTOM), PEN)
+        _rounded_bar(draw, (BAR_LEFT, BAR_TOP, BAR_LEFT + filled, BAR_BOTTOM), C.PAPER)
 
     small = C.load_font(20)
-    draw.text((TEXT_X, 200), f"{max(into, 0):,} / {needed:,} XP", font=small, fill=C.INK_MUTED)
-    draw.text((TEXT_RIGHT, 200), f"{max(total, 0):,} XP total", font=small, fill=C.INK_FAINT, anchor="ra")
+    draw.text((BAR_LEFT, 196), f"{max(into, 0):,} of {needed:,} XP, {max(total, 0):,} in all",
+              font=small, fill=C.PAPER_DIM, anchor="ls")
+    if rank:
+        draw.text((BAR_RIGHT, 196), f"rank {rank:,}", font=small, fill=C.PAPER_DIM, anchor="rs")
 
     buf = io.BytesIO()
-    page.save(buf, "PNG", optimize=True)
+    card.save(buf, "PNG", optimize=True)
     return buf.getvalue()
