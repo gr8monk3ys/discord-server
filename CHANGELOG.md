@@ -17,6 +17,9 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- Front Desk's Monkey SMP replies and status panel no longer send members to a paid pass at the
+  old website, which is gone: Monkey SMP is free since the Season 1 relaunch, so they say how to
+  join is at https://playmonkeysmp.com (`R.JOIN_URL`). README and the setup guide match.
 - The server's L and Front Desk's bell are redrawn as a pair (owner, 2026-12-22: he likes the style
   but the bell and the L looked cheap). Each is one pen line: the L follows the L in his signature,
   and the bell is written with the same loops. The night paper, the green and the ring stay, and the

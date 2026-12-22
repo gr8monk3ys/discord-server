@@ -256,7 +256,8 @@ def test_only_list_and_tellraw_are_ever_sent():
     for gone in ("whitelist_command", "whitelist_result", "member_long_enough", "LINK_MEMBER_DAYS",
                  "retry_due", "MAX_ATTEMPTS", "SLOW_RETRY", "SYNC_BATCH"):
         assert not hasattr(R, gone), gone
-    assert R.PASS_URL == "https://monkeysmp.lscaturchio.xyz"
+    assert R.JOIN_URL == "https://playmonkeysmp.com"
+    assert not hasattr(R, "PASS_URL")  # Monkey SMP has no pass since the Season 1 relaunch
 
 
 def test_relay_gate_timings():

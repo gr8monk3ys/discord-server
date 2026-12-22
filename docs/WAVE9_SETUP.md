@@ -129,8 +129,8 @@ see it in the channel.
 
 Things to know when testing links:
 
-- A link is not access. Monkey SMP is a paid pass, granted by staff by hand or through the store
-  (https://monkeysmp.lscaturchio.xyz). Front Desk never adds anyone to the whitelist or removes
+- A link is not access. Joining Monkey SMP is free and happens in the game; its website says how
+  (https://playmonkeysmp.com). Front Desk never adds anyone to the whitelist or removes
   anyone from it, whatever happens in Discord.
 - `/smp link` works for accounts 30+ days old and only records which Minecraft name is whose, for
   the chat bridge and playtime. It gives a one-time code; the link counts once that player says

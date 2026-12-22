@@ -41,9 +41,9 @@ from logic.catchup import local_host
 from logic.creators import code_in
 from logic.quests import established  # noqa: F401 (re-exported: the cog gates coins and links on it)
 
-# Monkey SMP access is a paid pass that staff grant (by hand or through the store). A link
-# here never gives access; this is where members are sent for it.
-PASS_URL = "https://monkeysmp.lscaturchio.xyz"
+# Monkey SMP is free since the Season 1 relaunch (no pass, no whitelist); its website says how to
+# join. A link here never gives access; this is where members are sent to find out how to play.
+JOIN_URL = "https://playmonkeysmp.com"
 
 # ---------------------------------------------------------------- names
 NAME_RE = re.compile(r"[A-Za-z0-9_]{3,16}")
