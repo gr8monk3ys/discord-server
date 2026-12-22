@@ -17,6 +17,9 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- The site says joining is instant (the FAQ, the first screen and `llms.txt`), for when the server
+  joins as Invite Only instead of Apply to Join, so people from the listings never wait on a mod.
+  A test keeps "a mod approves new members" off the page.
 - The server's L and Front Desk's bell are redrawn as a pair (owner, 2026-12-22: he likes the style
   but the bell and the L looked cheap). Each is one pen line: the L follows the L in his signature,
   and the bell is written with the same loops. The night paper, the green and the ring stay, and the
