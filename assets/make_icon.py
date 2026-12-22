@@ -1,34 +1,36 @@
-"""Server icon in the Field Notebook style: forest-ink serif initial on night paper."""
-import random
+"""The server icon and the site's copies of it: the signature L (marks.py) on night paper.
+
+    python assets/make_icon.py    # needs Pillow
+
+server-icon.png is the one to upload to Discord, which shows it at 48 px, so it carries the small
+cut. The site shows its plate large and gets the display cut. The browser-tab icons drop the ring
+and the grain, which can't be seen at that size, and let the L fill the tile.
+"""
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+import marks
 
-SIZE = 1024
-NIGHT, PEN, HAIRLINE = (17, 19, 23), (66, 169, 121), (41, 44, 50)
+ASSETS = Path(__file__).resolve().parent
+PUBLIC = ASSETS.parent / "site" / "public"
 
-img = Image.new("RGB", (SIZE, SIZE), NIGHT)
 
-# the paper grain: 3.5% noise, same as the site
-rng = random.Random(7)
-px = img.load()
-for y in range(SIZE):
-    for x in range(SIZE):
-        n = int((rng.random() - 0.5) * 255 * 0.07)
-        r, g, b = NIGHT
-        px[x, y] = (r + n, g + n, b + n)
+def icon(size, knots=marks.L, fill=1.0):
+    return marks.tile(size, marks.mask(knots, size, fill))
 
-d = ImageDraw.Draw(img)
-# a sand hairline ring, inset so it survives Discord's circle crop
-inset = 96
-d.ellipse([inset, inset, SIZE - inset, SIZE - inset], outline=HAIRLINE, width=6)
 
-font = ImageFont.truetype("C:/Windows/Fonts/georgiab.ttf", 600)
-text = "L"
-box = d.textbbox((0, 0), text, font=font)
-w, h = box[2] - box[0], box[3] - box[1]
-d.text(((SIZE - w) / 2 - box[0], (SIZE - h) / 2 - box[1] - 10), text, font=font, fill=PEN)
+def tab_icon(size):
+    return marks.tile(size, marks.mask(marks.L_SMALL, size, fill=1.24), plain=True)
 
-out = Path(__file__).with_name("server-icon.png")
-img.save(out)
-print(out)
+
+def main():
+    icon(1024, marks.L_SMALL, fill=0.92).save(ASSETS / "server-icon.png", optimize=True)
+    plate = icon(600)  # twice the plate at its widest, for sharp screens
+    plate.save(PUBLIC / "img" / "server-icon.png", optimize=True)
+    plate.save(PUBLIC / "img" / "server-icon.webp", quality=60, method=6)
+    tab_icon(64).save(PUBLIC / "img" / "favicon.png", optimize=True)
+    sizes = [tab_icon(n) for n in (48, 32, 16)]  # each drawn at its own size, not scaled down
+    sizes[0].save(PUBLIC / "favicon.ico", sizes=[i.size for i in sizes], append_images=sizes[1:])
+
+
+if __name__ == "__main__":
+    main()

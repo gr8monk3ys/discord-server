@@ -9,6 +9,7 @@ PY := $(VENV)/python
 check: lint test site-check
 
 lint:
+	$(PY) scripts/agent_ratchet.py
 	$(VENV)/ruff check .
 
 test:

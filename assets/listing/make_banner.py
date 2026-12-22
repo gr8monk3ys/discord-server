@@ -2,13 +2,14 @@
 discord.me) and a 1920x1080 hero (Discovery cover, social posts).
 
 Night ground with a faint dot grid and grain, one forest-ink pen (#42A979) for the spine,
-the rule and the invite pill, IBM Plex Sans from bot/assets/fonts. Drawn from scratch
-except the server icon (assets/server-icon.png, from make_icon.py), which sits on the right.
+the rule and the invite pill, IBM Plex Sans from bot/assets/fonts. Drawn from scratch,
+with the server icon (assets/make_icon.py) on the right.
 
     python assets/listing/make_banner.py   # writes banner.png and hero.png next to this file
 """
 
 import random
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
@@ -16,7 +17,9 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FONT = ROOT / "bot" / "assets" / "fonts" / "IBMPlexSans-Variable.ttf"
-ICON = ROOT / "assets" / "server-icon.png"
+
+sys.path.insert(0, str(ROOT / "assets"))
+from make_icon import icon as server_icon
 
 NAME = "Lorenzo's Server"
 TAGLINE = ("Chill gamers.", "No tryhards, no toxicity.")
@@ -89,8 +92,7 @@ def paste_icon(img: Image.Image, cx: int, cy: int, size: int, ring: int) -> None
     img.paste(Image.new("RGB", (outer, outer), PEN), (cx - outer // 2, cy - outer // 2), circle_mask(outer))
     gap = size + max(2, ring // 2)
     img.paste(Image.new("RGB", (gap, gap), PAGE), (cx - gap // 2, cy - gap // 2), circle_mask(gap))
-    icon = Image.open(ICON).convert("RGB").resize((size, size), Image.LANCZOS)
-    img.paste(icon, (cx - size // 2, cy - size // 2), circle_mask(size))
+    img.paste(server_icon(size), (cx - size // 2, cy - size // 2), circle_mask(size))
 
 
 def render(w: int, h: int) -> Image.Image:

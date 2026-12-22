@@ -22,6 +22,14 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- The server's L and Front Desk's bell are redrawn as a pair (owner, 2026-12-22: he likes the style
+  but the bell and the L looked cheap). Each is one pen line: the L follows the L in his signature,
+  and the bell is written with the same loops. The night paper, the green and the ring stay, and the
+  ring is a little easier to see. The new marks are in the site's plate, tab icon and link preview,
+  the listing images, the `:frontdesk:` emoji and the files to upload as the server icon and the
+  bot's avatar. Small places get a heavier cut of the same line. `assets/marks.py` draws them all,
+  and the L no longer needs a Windows font. Discord shows the new icon, avatar and emoji only once
+  they are uploaded.
 - The weekly auto game night moves to the one fixed night and runs without a host (owner,
   2026-12-14: he won't be there to run things). Front Desk makes a Saturday 17:00 event in the
   Lobby on Thursday at 12:00, for the week's most-played game, and it is on unless
