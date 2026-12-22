@@ -610,5 +610,7 @@ def test_the_beta_post_fits_and_sends_bugs_and_dupes_to_the_right_place():
     copy = [*text.splitlines(), *announcement.split("```")[1].splitlines()]
     labelled = [line for line in copy if re.match(r"(?:(?!\*\*)\S+ +)?(?:\*\*[^*]+:\*\*|[A-Z][\w ]{0,30}: )", line)]
     assert not labelled, f"write these as plain sentences, without a 'Label:' lead-in: {labelled}"
+    bolded = [line for line in copy if "**" in line and not re.fullmatch(r"\*\*[^*]+\*\*", line)]
+    assert not bolded, f"bold only a whole heading line; drop the ** inside these sentences: {bolded}"
     # The address may move to a new domain before launch: staff post it by hand, so no stale one gets pinned.
     assert "lscaturchio" not in text and "19132" not in text

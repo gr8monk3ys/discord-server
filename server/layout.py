@@ -573,7 +573,7 @@ POSTS = {
                 "on 23 January.",
                 "Staff post the beta server's address in this channel when it opens. Java and "
                 "Bedrock both work, no mods.",
-                "**The world is wiped when the beta ends.** Nothing you earn carries into Season 1.",
+                "The world is wiped when the beta ends. Nothing you earn carries into Season 1.",
                 "",
                 "**What to test**",
                 "`01`  Buy, sell, list and bid in the shop and auction house, and tell us what's too cheap or "

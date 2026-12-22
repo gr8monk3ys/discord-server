@@ -62,7 +62,7 @@ For 📣・announcements. It fits one message (about 1,600 characters). Replace 
 ```
 **@everyone Closed beta: help us break Season 1 before it opens. 🐒**
 
-Season 1 launches **Saturday 30 January, 5 PM Pacific / 8 PM Eastern**. Before that, we need testers.
+Season 1 launches Saturday 30 January, 5 PM Pacific / 8 PM Eastern. Before that, we need testers.
 
 **What's new**
 🪙 The economy SMP has a server shop, an auction house and player trading. Everyone starts broke.
@@ -72,8 +72,8 @@ Season 1 launches **Saturday 30 January, 5 PM Pacific / 8 PM Eastern**. Before t
 🆓 Free to play. The store is cosmetic only and nothing you can buy gives an edge.
 
 **Beta dates**
-Monday **25 January** to Thursday **28 January**, right after Season I ends on 23 January.
-The beta world is **wiped when the beta ends**. Nothing you earn carries into Season 1.
+Monday 25 January to Thursday 28 January, right after Season I ends on 23 January.
+The beta world is wiped when the beta ends. Nothing you earn carries into Season 1.
 
 **What testers do**
 🛒 Buy, sell, list and bid in the shop and auction house, and tell us what's too cheap or too pricey.
@@ -83,7 +83,7 @@ The beta world is **wiped when the beta ends**. Nothing you earn carries into Se
 🐛 Post bugs in #🚩・smp-forum with the Bug tag. Dupes go in a private ticket in #🆘・help, never in public.
 
 **How to sign up**
-Fill in the form by **Friday 22 January**: [SIGN-UP LINK]
+Fill in the form by Friday 22 January: [SIGN-UP LINK]
 It takes about two minutes. We'll pick a mix of Java and Bedrock players, and if you're in, you'll get the @Beta Tester role before 25 January, and the address when the beta opens.
 ```
 
