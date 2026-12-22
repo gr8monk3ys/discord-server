@@ -74,7 +74,9 @@ removes the empty channels listed in `TRIM`. Everything is configured at the
 bottom of `layout.py`. The bot's role must be at the top for Onboarding to
 assign roles.
 
-The server icon comes from `assets/make_icon.py` (`pip install pillow`).
+The server icon and the site's copies of it come from `assets/make_icon.py`, the bot's avatar from
+`assets/make_bot_avatars.py` (`pip install pillow`). Both draw from `assets/marks.py`, the one place
+the server's L and Front Desk's bell are defined.
 
 **Hosted bots (always online, set up in their dashboards)**
 
