@@ -166,7 +166,8 @@ All of these, in this order:
 
 1. `move.sh last-copy` ended with "Every file on the VPS is on this machine, byte for byte".
 2. `move.sh check` says "All good" a day after the switch, with one restart of the machine in between.
-3. A player on another network has joined Monkey SMP by its usual address, from Java and from Bedrock.
+3. A player on another network has joined Monkey SMP by its usual Java address. (Bedrock can't join Season I, which
+   is modded. Season 1, the relaunch, opens to it: test it in the closed beta, "Bedrock and Season 1" below.)
 4. No DNS record points at the VPS any more. Its address goes to another customer afterwards, and whoever gets
    it would answer for our names. In the `lscaturchio.xyz` zone (Vercel) those are the A records `play`,
    `map`, `staff`, `yt`, `tt`, `list`, `find` and `rd` under `monkeysmp`, and the SRV records that lead to them.
@@ -177,12 +178,25 @@ Through playit.gg. Its agent runs next to the server and connects outwards, so n
 house's address stays hidden, and players use the same address whatever network the machine is on.
 
 1. Make a playit.gg account and a new Docker agent there. Run `move.sh players` and paste the agent's secret key.
-2. On playit.gg add two tunnels to that agent: "Minecraft Java" to `127.0.0.1:25565`, and a custom UDP tunnel
-   to `127.0.0.1:19132` for Bedrock (Geyser). playit.gg also has a "Minecraft Bedrock" type; its guide for
-   Geyser says which one it advises now.
+2. On playit.gg add a "Minecraft Java" tunnel to that agent, to `127.0.0.1:25565`, and join the address it shows.
 3. Point the SRV records (`_minecraft._tcp.monkeysmp` and the same under `yt`, `tt`, `list`, `find`, `rd`) at
-   the Java tunnel's host name and port. Java players keep typing `monkeysmp.lscaturchio.xyz`.
-4. Bedrock reads no SRV records, so Bedrock players get the UDP tunnel's address and port instead.
+   the Java tunnel's host name and port. Java players keep typing `monkeysmp.lscaturchio.xyz`. Joins can't be
+   counted per address any more: the server sees playit.gg's name for all of them.
+
+#### Bedrock and Season 1
+
+Two more things once the relaunch build (Paper) runs, in the closed beta before launch. Neither has been tried yet:
+
+- **Bedrock tunnel.** Bedrock clients stopped using plain UDP (RakNet) in October 2026, so a custom UDP tunnel is no use.
+  Follow playit.gg's guide for Geyser: a "Minecraft Bedrock (NetherNet)" tunnel, playit 1.1.0 or newer, and the
+  settings it shows under "Configuration help" pasted into `server/plugins/Geyser-Spigot/config.yml` (one is a
+  private token, so not in git or chat). Bedrock reads no SRV records, so those players type the tunnel's own
+  address, with port 19132.
+- **Players' own addresses.** Through a tunnel every player seems to come from the same address, and LifeStealZ's
+  `antiAlt` then lets no kill move a heart. Turn on "Proxy Protocol", version 2, on the Java tunnel and
+  `proxies.proxy-protocol` in `server/config/paper-global.yml` at the same moment: with only one of the two,
+  nobody can join. Geyser may need `use-proxy-protocol` for its own connection to the server. Until this works, never use
+  `ban-ip`: it would ban everyone.
 
 The live map, the staff page and the website's "players online" were served from the VPS's public address. They
 stop with it: a home machine would need another tunnel for them.

@@ -130,7 +130,7 @@ ready() {
     echo "$(sed -n 's/^PRETTY_NAME=//p' /etc/os-release | tr -d '"'), up $(awk '{printf "%d days", $1/86400}' /proc/uptime), clock $(date '+%Z')"
     echo "$(sed -n 's/^model name[^:]*: //p' /proc/cpuinfo | sed 1q), $(nproc) threads, $(free -g | awk '/^Mem/ {print $2 " GB memory, " $7 " GB free"}')"
     echo "Free disk in ${KEEP%/*}: $(df -h --output=avail "${KEEP%/*}" | tail -1 | tr -d ' ')"
-    for cmd in docker git age python3 curl ssh-keygen; do
+    for cmd in docker git age python3 curl ssh-keygen rsync zip; do   # rsync, zip: Monkey SMP's updates and backups
         command -v "$cmd" >/dev/null || { echo "MISSING: $cmd"; bad=1; }
     done
     docker compose version >/dev/null 2>&1 || { echo 'MISSING: docker compose'; bad=1; }
@@ -216,7 +216,7 @@ copy() {
 # ---------------------------------------------------------------- install
 install_here() {
     say 'Setting Front Desk up on this machine. It does not start the bot.'
-    ready || die 'install what is missing (on Omarchy: sudo pacman -S --needed docker docker-compose docker-buildx git age python curl openssh), then run this again.'
+    ready || die 'install what is missing (on Omarchy: sudo pacman -S --needed docker docker-compose docker-buildx git age python curl openssh rsync zip), then run this again.'
     sudo systemctl enable --now docker.service
     # The deploy keys it makes are replaced by the VPS's own at the switch, so don't show them.
     sudo sh "$SRC/deploy/vps/install.sh" | { grep -v '^Deploy key\|^Not started\|^Next: ' || true; }
