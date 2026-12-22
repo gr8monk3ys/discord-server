@@ -561,8 +561,8 @@ POSTS = {
         "footer": "FRONT DESK · MONKEY SMP · ROSTER",
     },
     # Pinned in #smp-beta. Unlike the season posts it names dates: the channel only lives for the beta.
-    # No address here: it may move to playmonkeysmp.com before launch, so staff post the current one in the
-    # channel when the beta opens rather than pinning one that could go stale.
+    # No address or port here: the server is moving hosts before the beta and both are to be confirmed, so staff
+    # post the current ones in the channel when the beta opens rather than pinning ones that could go stale.
     "smp-beta": {
         "title": "Welcome to the Season 1 closed beta",
         "description": "\n".join(

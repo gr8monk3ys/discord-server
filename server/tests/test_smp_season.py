@@ -612,5 +612,5 @@ def test_the_beta_post_fits_and_sends_bugs_and_dupes_to_the_right_place():
     assert not labelled, f"write these as plain sentences, without a 'Label:' lead-in: {labelled}"
     bolded = [line for line in copy if "**" in line and not re.fullmatch(r"\*\*[^*]+\*\*", line)]
     assert not bolded, f"bold only a whole heading line; drop the ** inside these sentences: {bolded}"
-    # The address may move to a new domain before launch: staff post it by hand, so no stale one gets pinned.
+    # The address and port are to be confirmed after the host move: staff post them by hand, so none go stale.
     assert "lscaturchio" not in text and "19132" not in text

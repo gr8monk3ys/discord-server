@@ -2,8 +2,9 @@
 
 Everything for the closed beta of Monkey SMP's Season 1 relaunch: the announcement to post, the sign-up
 questions, and the steps around them. Season 1 opens **Saturday 30 January 2027, 5 PM Pacific**; the beta runs
-**Monday 25 to Thursday 28 January**, on the same server once Season I has ended (23 January), with a
-whitelist of the testers. The world is wiped for launch on Friday 29 January. The relaunch itself is planned in
+**Monday 25 to Thursday 28 January**, once Season I has ended (23 January), with a whitelist of the testers.
+The Minecraft server is moving from the rented VPS to Lorenzo's own Linux machine (discord-server PR 98), so
+the join address and the Bedrock port are **to be confirmed**; nothing here names them. The world is wiped for launch on Friday 29 January. The relaunch itself is planned in
 gr8monk3ys/monkey-smp-server (`docs/relaunch/`; the beta dates are from its PR 242).
 
 ## Which Discord
@@ -44,8 +45,8 @@ What `layout.py` adds for path A:
    for Bedrock (Floodgate's command, no `.` prefix needed). `fwhitelist` only works for a player who has joined
    a Geyser server before; for one who hasn't, turn the whitelist off, let them join once, add them with
    `/whitelist add ".<gamertag>"` and turn it back on.
-6. **Monday 25 January, the beta opens.** Post the Java and Bedrock addresses in 🧪・smp-beta. They aren't in
-   the pinned post because the address may move to playmonkeysmp.com before launch.
+6. **Monday 25 January, the beta opens.** Post the confirmed Java address and the Bedrock address and port in
+   🧪・smp-beta. They aren't in the pinned post because the move to the home machine may change them.
 7. **Thursday 28 January, the beta ends.** Path A: in `layout.py`, move the `🧪・smp-beta` entry out of
    `04 · monkey smp` in `CATEGORIES` and into `RETIRED_CHANNELS` (the step skips a channel the layout still
    lists), update the tests that name it (`BETA` in `server/tests/test_smp_season.py`, which looks it up in
