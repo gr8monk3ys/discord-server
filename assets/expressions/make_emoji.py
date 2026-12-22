@@ -1,5 +1,5 @@
 """Custom emoji pack for the server, in the Field Notebook style of the server icon and the
-bot avatars (../make_icon.py, ../make_bot_avatars.py).
+bot avatars (../marks.py).
 
     python make_emoji.py        # writes emoji/<name>.png (128x128, transparent corners)
 
@@ -17,7 +17,7 @@ The ink says what kind of emoji it is:
     MUTED  losses, salt and bad connections
 
 Emoji are shown at 22 to 48 px, so every mark is one idea whose main strokes are at least 8
-units thick on the 128-unit grid; anything thinner (the bell's ding, the skull's teeth) is a
+units thick on the 128-unit grid; anything thinner (the skull's teeth) is a
 detail the mark still reads without. Everything is drawn at 8x and downsampled with LANCZOS;
 there is no noise and nothing random, so a re-run writes the same pixels. The paper grain of
 the icon is left out on purpose: it cannot be seen at these sizes.
@@ -30,6 +30,9 @@ import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import marks
 
 OUT = Path(__file__).with_name("emoji")
 
@@ -310,12 +313,7 @@ def touchgrass():
 def frontdesk():
     """The front-desk bell, as on the bot's avatar."""
     s = Stamp()
-    s.pie(20, 42, 96, 132, 180, 360)  # dome
-    s.box(10, 92, 106, 105, radius=6.5)  # the plate it sits on
-    s.box(54, 32, 62, 46, radius=2)  # plunger
-    s.disc(58, 29, 7.5)
-    for a, b in (((91, 38), (98, 26)), ((101, 53), (113, 47)), ((104, 69), (116, 69))):
-        s.line([a, b], 7.5)  # ding
+    s.img.paste(PEN, (0, 0), marks.mask(marks.BELL_SMALL, SIZE * SS, fill=1.12, supersample=1))
     return s
 
 
