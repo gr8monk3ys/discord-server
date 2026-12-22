@@ -1,5 +1,5 @@
-"""Avatars for Front Desk and its webhooks, in the server icon's Field Notebook style: one
-forest-ink glyph on night paper inside the hairline ring (see marks.py).
+"""Avatars for Front Desk and its webhooks, in the server icon's style: one pen line on dark
+green, inside the round table's rim (see marks.py).
 
   front-desk.png  the desk bell, written like the server's L: the bot itself. Discord shows
                   avatars at 40 px, so it is the small cut
@@ -9,15 +9,13 @@ forest-ink glyph on night paper inside the hairline ring (see marks.py).
 from pathlib import Path
 
 import marks
+from one_line import TAU, circle
 from PIL import Image, ImageDraw
 
 SIZE = 1024
 SS = 3  # draw at 3x and scale down, so curves and slanted strokes come out smooth
 OUT = Path(__file__).with_name("bots")
 
-
-def s(*values):
-    return [v * SS for v in values]
 
 
 def line(d, points, width):
@@ -30,12 +28,13 @@ def line(d, points, width):
 
 
 def pulse(d):
-    line(d, [(236, 520), (392, 520), (446, 372), (528, 668), (592, 440), (636, 520), (788, 520)], 34)
+    start = circle(238, 520, 28, 0, TAU)
+    line(d, [*start, (392, 520), (446, 352), (528, 690), (592, 430), (636, 520), (796, 520), (796, 478), (796, 562)], 40)
 
 
 def envelope(d):
-    d.rounded_rectangle(s(252, 352, 772, 692), radius=34 * SS, outline=255, width=30 * SS)
-    line(d, [(282, 392), (512, 560), (742, 392)], 30)
+    x0, y0, x1, y1 = 262, 360, 762, 690
+    line(d, [(x0, y0), (x0, y1), (x1, y1), (x1, y0), (x0, y0), (512, 556), (x1, y0)], 40)
 
 
 def drawn(glyph):
