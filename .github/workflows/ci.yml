@@ -41,6 +41,9 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements-dev.txt
 
+      - name: Suppression ratchet
+        run: python scripts/agent_ratchet.py
+
       - name: Ruff
         run: ruff check --output-format=github .
 
