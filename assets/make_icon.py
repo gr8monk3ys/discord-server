@@ -1,10 +1,10 @@
-"""The server icon and the site's copies of it: the signature L (marks.py) on night paper.
+"""The server icon and the site's copies of it: the signature L (marks.py) on dark green.
 
-    python assets/make_icon.py    # needs Pillow
+    python assets/make_icon.py    # needs Pillow, fonttools and brotli
 
 server-icon.png is the one to upload to Discord, which shows it at 48 px, so it carries the small
-cut. The site shows its plate large and gets the display cut. The browser-tab icons drop the ring
-and the grain, which can't be seen at that size, and let the L fill the tile.
+cut. The site shows its plate large and gets the display cut. The browser-tab icons drop the rim,
+which can't be seen at that size, and let the L fill the tile.
 """
 from pathlib import Path
 
