@@ -12,6 +12,7 @@ BIN="$PWD/server/.venv/bin"
 [ -d server/.venv/Scripts ] && BIN="$PWD/server/.venv/Scripts"
 "$BIN/python" -m pip install -q -r requirements-dev.txt
 
+"$BIN/python" scripts/agent_ratchet.py
 "$BIN/ruff" check .
 (cd bot && "$BIN/python" -m pytest -q -p no:warnings)
 (cd server && "$BIN/python" -m pytest -q tests)
