@@ -471,7 +471,7 @@ def test_panel_is_posted_once_then_edited_in_place(monkeypatch):
         assert panel.pinned and panel.kwargs["allowed_mentions"].everyone is False
         assert "🟢 **Online** · 1 / 20 players" in panel.text and "Steve" in panel.text
         assert "/smp link" in panel.text and "Fabric 1.21.1" in panel.text
-        assert f"It's free: how to join is at {R.JOIN_URL}" in panel.text and "pass" not in panel.text and "whitelist" not in panel.text
+        assert f"{R.SEASON_1}: how to join is at {R.JOIN_URL}" in panel.text and "pass" not in panel.text and "whitelist" not in panel.text
         assert await env.cog.meta_get(cogmod.PANEL_KEY) == f"{env.guild.smp.id}:{panel.id}"
         await env.poll()
         await env.poll()

@@ -129,8 +129,8 @@ see it in the channel.
 
 Things to know when testing links:
 
-- A link is not access. Joining Monkey SMP is free and happens in the game; its website says how
-  (https://playmonkeysmp.com). Front Desk never adds anyone to the whitelist or removes
+- A link is not access. Its website says how to join (https://playmonkeysmp.com): Season 1, from
+  30 January 2027, has no pass and nothing to pay; Season I, until 23 January, runs on a pass. Front Desk never adds anyone to the whitelist or removes
   anyone from it, whatever happens in Discord.
 - `/smp link` works for accounts 30+ days old and only records which Minecraft name is whose, for
   the chat bridge and playtime. It gives a one-time code; the link counts once that player says

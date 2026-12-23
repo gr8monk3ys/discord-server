@@ -257,6 +257,8 @@ def test_only_list_and_tellraw_are_ever_sent():
                  "retry_due", "MAX_ATTEMPTS", "SLOW_RETRY", "SYNC_BATCH"):
         assert not hasattr(R, gone), gone
     assert R.JOIN_URL == "https://playmonkeysmp.com"
+    # free is tied to Season 1 and its date: Season I (until 23 Jan 2027) still runs on passes
+    assert R.SEASON_1.startswith("Season 1 opens on Saturday 30 January 2027") and "nothing to pay" in R.SEASON_1
     assert not hasattr(R, "PASS_URL")  # Monkey SMP has no pass since the Season 1 relaunch
 
 
