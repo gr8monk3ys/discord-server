@@ -75,8 +75,9 @@ bottom of `layout.py`. The bot's role must be at the top for Onboarding to
 assign roles.
 
 The server icon and the site's copies of it come from `assets/make_icon.py`, the bot's avatar from
-`assets/make_bot_avatars.py` (`pip install pillow`). Both draw from `assets/marks.py`, the one place
-the server's L and Front Desk's bell are defined.
+`assets/make_bot_avatars.py` (`pip install pillow fonttools brotli`). Both draw from `assets/marks.py`,
+the one place the server's L and Front Desk's bell are defined, in the colours and line of
+`assets/one_line.py`.
 
 **Hosted bots (always online, set up in their dashboards)**
 
@@ -124,14 +125,12 @@ in `layout.ROLES`, and every bot gets `@Bots` so they're grouped in the member l
 The server has its own emoji pack (20 emoji, such as `:gg:`, `:take_w:`, `:clutch:`, `:touchgrass:`
 and `:frontdesk:`) and 8 soundboard sounds. Code generates all of them from scratch: Pillow
 draws the emoji and numpy synthesizes the sounds. No samples or outside art are used. The emoji
-share the look of the server icon: a night-paper stamp with one mark in one ink (pen green for
-wins and hype, near-white for neutral words, muted for losses), drawn to read at 22 to 48 px on
-both Discord themes. `assets/expressions/contact-sheet.png` shows the whole set at those sizes.
-The lettering is set in Bahnschrift Bold, so `make_emoji.py` needs Windows 10 or 11; the font
-itself is not in this repo.
+share the look of the server icon: a dark green stamp with one mark drawn in one line (pale green,
+or a quieter green for losses), drawn to read at 22 to 48 px on both Discord themes. `assets/expressions/contact-sheet.png` shows the whole set at those sizes.
+The lettering is Lorenzo Hand, read from `site/src/fonts/`, so it draws the same on any system.
 
 ```
-.venv\Scripts\pip install pillow numpy                     # ffmpeg must be on PATH for the MP3s
+.venv\Scripts\pip install pillow numpy fonttools brotli    # ffmpeg must be on PATH for the MP3s
 .venv\Scripts\python ..\assets\expressions\make_emoji.py   # -> assets/expressions/emoji/*.png
 .venv\Scripts\python ..\assets\expressions\make_sounds.py  # -> assets/expressions/sounds/*.mp3
 .venv\Scripts\python expressions.py                        # dry run: what fits in your slots
