@@ -9,7 +9,7 @@ import { NowLine } from "@/components/NowLine";
 import { PageMotion } from "@/components/PageMotion";
 import { GameList, RuleList } from "@/components/Rules";
 import { SeasonLine } from "@/components/SeasonLine";
-import { DESCRIPTION, JSON_LD, OG_ALT, SEASON_START, SEASON_TEXT, SHARE, TITLE } from "@/lib/home";
+import { DESCRIPTION, JSON_LD, OG_ALT, SEASON_DAY, SEASON_START, SEASON_TEXT, SHARE, TITLE } from "@/lib/home";
 import { CANONICAL, SITE_ORIGIN } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -65,7 +65,8 @@ const FAQ: [string, ReactNode][] = [
   [
     "How do I get on the Minecraft server?",
     <>
-      It&apos;s free, on Java and Bedrock, with no mods and no whitelist. The season date, the address and the rules are on{" "}
+      Season 1 opens on {SEASON_DAY}. From then it&apos;s free, on Java and Bedrock, with no mods and no whitelist. The address
+      and the rules are on{" "}
       <a className="ink" href={SMP_URL} rel="noopener">its page</a>. In the Discord it all sits in the Monkey SMP category: news goes in
       #monkey-smp, the commands are in #smp-commands, and the SMP Ping role tells you when three or more people are on.
     </>,
@@ -109,7 +110,7 @@ export default function Home() {
               </h1>
               <p className="lede">
                 A small Discord server for co-op and PvE games: Risk of Rain 2, Gears of War, Overwatch, Marvel Rivals and a
-                few more, plus Monkey SMP, the owner&apos;s free Minecraft server.
+                few more, plus Monkey SMP, the owner&apos;s Minecraft server.
               </p>
               <p className="lede">
                 People get on in the evenings, US Pacific time. Some nights a few of us are in voice and some nights it&apos;s
@@ -199,7 +200,8 @@ export default function Home() {
                 <li>
                   <h3 className="card-title">Play on Monkey SMP</h3>
                   <p>
-                    Monkey SMP is the owner&apos;s Minecraft server. It&apos;s free, on Java and Bedrock, with no mods.{" "}
+                    Monkey SMP is the owner&apos;s Minecraft server. Season 1 opens on {SEASON_DAY}: free, on Java and Bedrock,
+                    with no mods.{" "}
                     <a className="ink" href="#smp">How to get in</a>
                   </p>
                 </li>
@@ -263,7 +265,7 @@ export default function Home() {
               <>
                 <h2>Monkey SMP</h2>
                 <p className="blurb">
-                  The owner&apos;s Minecraft server, run alongside the Discord. Both are free.
+                  The owner&apos;s Minecraft server, run alongside the Discord. The Discord is free, and so is Season 1.
                 </p>
                 <SeasonLine start={SEASON_START}>{SEASON_TEXT}</SeasonLine>
               </>

@@ -19,7 +19,7 @@ import { RuleList } from "@/components/Rules";
 import games from "@/data/generated/games.json";
 import rules from "@/data/generated/rules.json";
 import { FIELDS } from "@/lib/appeal-form";
-import { DESCRIPTION, JSON_LD, SEASON_START, SEASON_TEXT, SHARE, TITLE } from "@/lib/home";
+import { DESCRIPTION, JSON_LD, SEASON_DAY, SEASON_START, SEASON_TEXT, SHARE, TITLE } from "@/lib/home";
 import { AI_CRAWLERS, CANONICAL, INVITE_URL } from "@/lib/site";
 
 const render = (el: unknown) => renderToStaticMarkup(el as ReactElement);
@@ -95,6 +95,11 @@ describe("home page: copy", () => {
     for (const old of ["modded", "takes a pass", "its own pass", "https://monkeysmp.lscaturchio.xyz"]) {
       expect(html, old).not.toContain(old);
     }
+  });
+
+  test("Monkey SMP is not said to be free before Season 1 opens: the old season runs until the relaunch", () => {
+    for (const id of ["features", "faq"]) expect(section(HOME, id), id).toContain(`Season 1 opens on ${SEASON_DAY}`);
+    expect(unescape(HOME)).not.toMatch(/Monkey SMP, the owner's free|Both are free/);
   });
 
   test("Monkey SMP's heart rule matches the server: only spawn and the market are safe, claims don't stop fights", () => {
