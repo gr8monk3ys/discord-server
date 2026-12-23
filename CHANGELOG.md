@@ -17,6 +17,12 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- The server's own art takes the look of the owner's site (owner, 2026-12-22): one pale line on dark
+  green. The icon and the three bot avatars keep their marks and sit at a round table with one open
+  seat. The banner and link preview seat every game at that table with its own seal, a one-stroke
+  drawing of the game's name, and the last seat is yours. All 20 emoji are redrawn as line drawings,
+  with the words in Lorenzo Hand, so `make_emoji.py` no longer needs Windows. `assets/one_line.py`
+  holds the colours, the lettering and the seals. Discord shows none of it until it is uploaded.
 - The server's L and Front Desk's bell are redrawn as a pair (owner, 2026-12-22: he likes the style
   but the bell and the L looked cheap). Each is one pen line: the L follows the L in his signature,
   and the bell is written with the same loops. The night paper, the green and the ring stay, and the
