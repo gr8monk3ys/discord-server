@@ -271,7 +271,7 @@ export default function Home() {
           >
             <p className="smp-note">
               Survival with an economy, on Java and Bedrock, with no mods. Sell at the shop, trade in the auction house, and
-              take a heart with every kill outside spawn and claimed bases. Everyone starts Season 1 with nothing. The address
+              take a heart with every kill outside spawn and the market. Everyone starts Season 1 with nothing. The address
               and the rules are on its own site.
             </p>
             <ul className="links">

@@ -97,6 +97,14 @@ describe("home page: copy", () => {
     }
   });
 
+  test("Monkey SMP's heart rule matches the server: only spawn and the market are safe, claims don't stop fights", () => {
+    // monkey-smp-server: GriefPrevention PvP.ProtectPlayersInLandClaims.PlayerOwnedClaims is false, and the
+    // rulebook says "PvP is on everywhere except spawn and the market".
+    const smp = unescape(section(HOME, "smp"));
+    expect(smp).toContain("every kill outside spawn and the market");
+    expect(smp).not.toMatch(/claimed bases?/);
+  });
+
   test("the Monkey SMP season date is in the page before any script runs", () => {
     const smp = section(HOME, "smp");
     expect(smp).toContain(`data-start="${SEASON_START}">${SEASON_TEXT}</p>`);
