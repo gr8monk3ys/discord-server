@@ -9,7 +9,7 @@ import { NowLine } from "@/components/NowLine";
 import { PageMotion } from "@/components/PageMotion";
 import { GameList, RuleList } from "@/components/Rules";
 import { SeasonLine } from "@/components/SeasonLine";
-import { DESCRIPTION, JSON_LD, OG_ALT, SEASON_START, SEASON_TEXT, SHARE, TITLE } from "@/lib/home";
+import { DESCRIPTION, JSON_LD, OG_ALT, SEASON_DAY, SEASON_START, SEASON_TEXT, SHARE, TITLE } from "@/lib/home";
 import { CANONICAL, SITE_ORIGIN } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -65,7 +65,8 @@ const FAQ: [string, ReactNode][] = [
   [
     "How do I get on the Minecraft server?",
     <>
-      Monkey SMP takes a pass. Season dates and how to get one are on{" "}
+      Season 1 opens on {SEASON_DAY}. From then it&apos;s free, on Java and Bedrock, with no mods and no whitelist. The address
+      and the rules are on{" "}
       <a className="ink" href={SMP_URL} rel="noopener">its page</a>. In the Discord it all sits in the Monkey SMP category: news goes in
       #monkey-smp, the commands are in #smp-commands, and the SMP Ping role tells you when three or more people are on.
     </>,
@@ -109,7 +110,7 @@ export default function Home() {
               </h1>
               <p className="lede">
                 A small Discord server for co-op and PvE games: Risk of Rain 2, Gears of War, Overwatch, Marvel Rivals and a
-                few more, plus Monkey SMP, the owner&apos;s modded Minecraft server.
+                few more, plus Monkey SMP, the owner&apos;s Minecraft server.
               </p>
               <p className="lede">
                 People get on in the evenings, US Pacific time. Some nights a few of us are in voice and some nights it&apos;s
@@ -199,7 +200,8 @@ export default function Home() {
                 <li>
                   <h3 className="card-title">Play on Monkey SMP</h3>
                   <p>
-                    Monkey SMP is the owner&apos;s modded Minecraft server. It takes its own pass.{" "}
+                    Monkey SMP is the owner&apos;s Minecraft server. Season 1 opens on {SEASON_DAY}: free, on Java and Bedrock,
+                    with no mods.{" "}
                     <a className="ink" href="#smp">How to get in</a>
                   </p>
                 </li>
@@ -263,21 +265,21 @@ export default function Home() {
               <>
                 <h2>Monkey SMP</h2>
                 <p className="blurb">
-                  The owner&apos;s modded Minecraft server, run alongside the Discord. The Discord is free; the server takes a
-                  pass.
+                  The owner&apos;s Minecraft server, run alongside the Discord. The Discord is free, and so is Season 1.
                 </p>
                 <SeasonLine start={SEASON_START}>{SEASON_TEXT}</SeasonLine>
               </>
             }
           >
             <p className="smp-note">
-              Java Edition, with factions of up to four, land you claim that nobody may grief, PvP everywhere else and voice
-              chat by distance. Prices, rules and how to get in are on its own site.
+              Survival with an economy, on Java and Bedrock, with no mods. Sell at the shop, trade in the auction house, and
+              take hearts from other players in PvP, which is on everywhere except spawn and the market. Everyone starts
+              Season 1 with nothing. The address and the rules are on its own site.
             </p>
             <ul className="links">
               <li>
                 <a className="ink" href={SMP_URL} rel="noopener">
-                  monkeysmp.lscaturchio.xyz <Out />
+                  playmonkeysmp.com <Out />
                 </a>
               </li>
             </ul>
