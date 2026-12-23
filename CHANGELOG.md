@@ -27,6 +27,9 @@ All notable changes to this project are recorded here. The format follows
   old website, which is gone. They now say how to join is at https://playmonkeysmp.com
   (`R.JOIN_URL`) and that Season 1 opens on 30 January 2027 with nothing to pay (`R.SEASON_1`), since
   Season I runs on passes until 23 January. README and the setup guide match.
+- The site says joining is instant (the FAQ, the first screen and `llms.txt`): the server joins as
+  Invite Only instead of Apply to Join (set 2026-12-22), so people from the listings never wait on a mod.
+  A test keeps "a mod approves new members" off the page.
 - The server's L and Front Desk's bell are redrawn as a pair (owner, 2026-12-22: he likes the style
   but the bell and the L looked cheap). Each is one pen line: the L follows the L in his signature,
   and the bell is written with the same loops. The night paper, the green and the ring stay, and the

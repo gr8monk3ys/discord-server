@@ -56,7 +56,7 @@ const FAQ: [string, ReactNode][] = [
   ],
   [
     "What happens when I join?",
-    "Discord asks you to apply, and a mod approves it. Then you pick your games and land in the main channels. Say hi in general, and look at who is in voice.",
+    "You get in straight away, with nobody to wait for. Pick your games and you land in the main channels. Say hi in general, and look at who is in voice.",
   ],
   [
     "Is voice chat required?",
@@ -114,7 +114,7 @@ export default function Home() {
               </p>
               <p className="lede">
                 People get on in the evenings, US Pacific time. Some nights a few of us are in voice and some nights it&apos;s
-                quiet. Nobody minds if you&apos;re new to a game or bad at it. Join (a mod approves new members), pick your
+                quiet. Nobody minds if you&apos;re new to a game or bad at it. Join, pick your
                 games, and hop into the Lobby when you see someone there.
               </p>
               <div className="cta">
