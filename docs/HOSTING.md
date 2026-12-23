@@ -93,8 +93,8 @@ to copy.
 
 ### Setting it up again (a new machine)
 
-For a move from the VPS, use "Moving off the VPS" below: it does all of this. These are the steps by hand, for
-when the old machine is gone. Docker must be installed, and `age` too where there is no `apt-get` (Arch). The steps are ordered so that two bots never run at once:
+For a move from the VPS, use "Moving off the VPS" below: it does all of this. When the old machine is gone, use
+"When the VPS is already gone". These are the steps by hand. Docker must be installed, and `age` too where there is no `apt-get` (Arch). The steps are ordered so that two bots never run at once:
 
 1. Copy `deploy/vps/install.sh` over and run `sh install.sh` as root. It makes the user, the
    checkout, the key and the units and builds the image. It starts nothing.
@@ -159,6 +159,32 @@ home has worked for a while. What `move.sh` leaves on the VPS stays usable until
 - **Bot:** `move.sh back`.
 - **Minecraft:** stop it here (`sudo docker stop -t 150 monkey-smp-monkey-1`), then on the VPS
   `cd /srv/monkey/MonkeySMP-Server/docker && docker compose up -d`. What players did here in between stays here.
+
+### When the VPS is already gone
+
+If it was cancelled before `move.sh copy` ran, ask the provider first whether the disk still exists: that copy would
+be complete. Without it, `move.sh rebuild` sets Front Desk up from its newest off-site backup. It checks the backup, the
+key and the token before it changes anything, prints none of them, and a second run carries on where the first stopped.
+
+| It asks for | Where that is |
+|---|---|
+| The backups' private key (`AGE-SECRET-KEY-1...`) | The owner's password manager; it also looks through the home folder itself. Without it: `move.sh rebuild --empty` starts with no coins, levels or streaks |
+| A new Discord token | [Developer Portal](https://discord.com/developers/applications) > Front Desk > Bot > Reset Token. The old token stops working, so the old disk can't start a second bot |
+| A webhook for #mod-log, optional | Edit Channel > Integrations > Webhooks. Without it there are no downtime alerts |
+| Two deploy keys on GitHub, one for this repository and one for the backups | `gh` adds them if you say yes, or it shows where to paste them |
+
+What the backup doesn't have, and how each comes back:
+
+- **Other settings in `server/.env`** (ban appeals, Twitch and YouTube, field notes, the Monkey SMP bridge) stay off
+  until they are filled in again from `server/.env.example`, as root, followed by `docker compose up -d`. A new
+  `APPEAL_SECRET` goes into the Vercel project too.
+- **Spotify:** new `client.env` values from the Spotify developer dashboard, then the "Spotify login gone" row above. The
+  listening log starts again from the last 50 plays, and the playlists' pinned tracks are lost.
+- **Monkey SMP** has its own hourly backup in Cloudflare R2: gr8monk3ys/monkey-smp-server, docs/LIVE.md, "Restore".
+
+The lost disk held keys, so take back what a stranger could use: the VPS's two old deploy keys on GitHub (Settings >
+Deploy keys, in both repositories), the R2 token in Cloudflare, and old webhooks in Discord. Then delete the DNS
+records under "When the VPS can be cancelled", point 4.
 
 ### When the VPS can be cancelled
 

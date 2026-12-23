@@ -13,6 +13,10 @@
 #   move.sh minecraft   start Monkey SMP here, from that last copy
 #   move.sh players     connect the server to playit.gg, so players reach it without this house's address
 #
+# When the VPS is gone and nothing was copied, instead of all of the above but check and players:
+#
+#   move.sh rebuild     set the bot up here from its newest off-site backup and a new Discord token
+#
 # Two bots must never share one token, so nothing starts on one machine until the other has none.
 # Copies go to ~/vps-copy (mode 700): they hold passwords, tokens and member data. No secret is printed.
 #
@@ -218,9 +222,9 @@ install_here() {
     say 'Setting Front Desk up on this machine. It does not start the bot.'
     ready || die 'install what is missing (on Omarchy: sudo pacman -S --needed docker docker-compose docker-buildx git age python curl openssh rsync zip), then run this again.'
     sudo systemctl enable --now docker.service
-    # The deploy keys it makes are replaced by the VPS's own at the switch, so don't show them.
+    # The deploy keys it makes are replaced by the VPS's own at the switch, so don't show them ("rebuild" does).
     sudo sh "$SRC/deploy/vps/install.sh" | { grep -v '^Deploy key\|^Not started\|^Next: ' || true; }
-    say 'Ready. The bot is still running on the VPS.'
+    say "Ready. Nothing was started here${1:+ yet}."
 }
 
 # ---------------------------------------------------------------- switch
@@ -272,6 +276,160 @@ switch() {
             echo "front-desk-$u did not work: journalctl -u front-desk-$u -n 30"
     done
     say "Front Desk runs on this machine now, and only here. Look at #mod-log in Discord for its \"back online\" note."
+}
+
+# ---------------------------------------------------------------- rebuild
+BACKUPS=gr8monk3ys/front-desk-backups
+CODE=gr8monk3ys/discord-server
+# Reads the database on stdin into the container's data folder, keeping one that is already there.
+PUT_DB="cd $REPO && docker compose run --rm --no-deps -T bot sh -c 'set -e; cd /app/bot/data; cat > restore.tmp
+    [ ! -e front_desk.db ] || mv front_desk.db front_desk.db.before-\$(date +%s)
+    rm -f front_desk.db-wal front_desk.db-shm; mv restore.tmp front_desk.db'"
+
+# "ask PROMPT": reads one line without showing it.
+ask() { local answer=''; read -rs -p "$1" answer || true; echo >&2; printf '%s' "$answer" | tr -d ' \r'; }
+
+# "discord PATH": Discord's answer to the token in $token, which never goes on a command line.
+discord() {
+    printf 'header = "Authorization: Bot %s"\n' "$token" |
+        curl -fsS --max-time 20 --config - -A "DiscordBot (https://github.com/$CODE, 1)" "https://discord.com/api/v10/$1" 2>/dev/null
+}
+
+# "newest_backup DIR": the newest off-site backup, decrypted and checked, as DIR/front_desk.db. DIR/key has the key.
+newest_backup() {
+    local dir=$1 file found
+    say 'Fetching the newest off-site backup of the bot'
+    { command -v gh >/dev/null && gh repo clone "$BACKUPS" "$dir/backups" -- -q --depth 1 --branch backups 2>/dev/null; } ||
+        GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 --branch backups "https://github.com/$BACKUPS.git" "$dir/backups" 2>/dev/null ||
+        git clone -q --depth 1 --branch backups "git@github.com:$BACKUPS.git" "$dir/backups" ||
+        die "can't read github.com/$BACKUPS from this machine. Run 'gh auth login', then this again."
+    file=$(ls "$dir"/backups/front_desk-*.db.gz.age | tail -1)
+    echo "Newest: ${file##*/}"
+
+    # The private key: a file with it somewhere in the home folder, or pasted.
+    while read -r found; do
+        cp "$found" "$dir/key"
+        if age -d -i "$dir/key" -o "$dir/db.gz" "$file" 2>/dev/null; then echo "The key in $found opens it."; break; fi
+        rm -f "$dir/key"
+    done < <(find "$HOME" -xdev \( -name node_modules -o -name .cache -o -name .git \) -prune -o \
+        -type f -size -9 -exec grep -lIs '^AGE-SECRET-KEY-' {} +)
+    while [ ! -s "$dir/db.gz" ]; do
+        echo 'The backup is locked with a private key that only you have. Look in your password manager for "age" or'
+        echo '"Front Desk backup". It is one line that starts with AGE-SECRET-KEY-1.'
+        ask 'Paste it (it is not shown), or press Enter to stop: ' >"$dir/key"
+        [ -s "$dir/key" ] || die 'nothing was changed. Without the key: "move.sh rebuild --empty" starts the bot with no history (no coins, levels or streaks).'
+        age -d -i "$dir/key" -o "$dir/db.gz" "$file" || { rm -f "$dir/db.gz"; echo 'That key does not open the backup.'; }
+    done
+    gzip -dc "$dir/db.gz" >"$dir/front_desk.db"
+    [ "$(python3 -c 'import sqlite3, sys; print(sqlite3.connect(sys.argv[1]).execute("PRAGMA integrity_check").fetchone()[0])' "$dir/front_desk.db")" = ok ] ||
+        die 'the backup is damaged. Nothing was changed. Paste this to Claude.'
+    echo 'The backup is whole.'
+}
+
+# "settings DIR": asks for what only Discord has and writes DIR/env, the bot's server/.env.
+settings() {
+    local dir=$1 token='' name guilds count pick guild hook
+    say 'The bot needs a new token, because the old one was only on the VPS'
+    echo '1. Open https://discord.com/developers/applications and pick Front Desk.'
+    echo '2. Bot > Reset Token, and copy it. The old token stops working, so an old copy can never run beside this one.'
+    while :; do
+        token=$(ask 'Paste the token (it is not shown), or press Enter to stop: ')
+        [ -n "$token" ] || die 'nothing was changed.'
+        [[ $token =~ ^[A-Za-z0-9._-]+$ ]] && name=$(discord users/@me) && guilds=$(discord users/@me/guilds) && break
+        echo 'Discord does not accept that token.'
+    done
+    echo "Signed in as $(python3 -c 'import json, sys; print(json.load(sys.stdin)["username"])' <<<"$name")."
+    guilds=$(python3 -c 'import json, sys; [print(g["id"], g["name"]) for g in json.load(sys.stdin)]' <<<"$guilds")
+    count=$(grep -c . <<<"$guilds" || true)
+    [ "$count" -gt 0 ] || die 'this bot is in no server, so it is not Front Desk. Nothing was changed.'
+    pick=1
+    if [ "$count" -gt 1 ]; then
+        cut -d' ' -f2- <<<"$guilds" | nl
+        read -r -p 'Which one is your own server? Its number: ' pick
+        [[ $pick =~ ^[0-9]+$ ]] && [ "$pick" -ge 1 ] && [ "$pick" -le "$count" ] || die 'that is not on the list. Nothing was changed.'
+    fi
+    guild=$(sed -n "${pick}p" <<<"$guilds")
+    echo "Its server: ${guild#* }"
+    echo
+    echo 'For a message in #mod-log when the bot is down: in Discord, Edit Channel > Integrations > Webhooks > Copy Webhook URL.'
+    hook=$(ask 'Paste it (it is not shown), or press Enter to skip: ')
+    [ -z "$hook" ] || [[ $hook == https://discord.com/api/webhooks/* ]] || { echo 'That is not a webhook address, so it was skipped.'; hook=''; }
+    printf 'DISCORD_TOKEN=%s\nGUILD_ID=%s\nWATCHDOG_WEBHOOK_URL=%s\nFIELD_NOTES_SPOTIFY_HISTORY=/spotify/listening_history.jsonl\n' \
+        "$token" "${guild%% *}" "$hook" >"$dir/env"
+}
+
+# "github_key REPO FILE TEST": puts a new public key on the repo as a deploy key that may push.
+github_key() {
+    local title answer
+    title="$(sudo cat "$2" | cut -d' ' -f3) on $(uname -n)"
+    until here "$3" >/dev/null 2>&1; do
+        echo "This machine needs its own key to send data to github.com/$1:"
+        if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
+            read -r -p 'gh can add it to that repo as a deploy key that may push. Type yes to let it: ' answer || true
+            [ "$answer" != yes ] ||
+                { sudo cat "$2" | cat >"$sock/key.pub" &&
+                    gh repo deploy-key add "$sock/key.pub" -R "$1" --title "$title" --allow-write && sleep 3 && continue; }
+        fi
+        sudo cat "$2"
+        echo "Add that line at https://github.com/$1/settings/keys/new with \"Allow write access\" on."
+        read -r -p 'Press Enter when it is there. ' || die 'the bot runs, but this key is still missing. Run this again to go on.'
+    done
+    echo "This machine can send data to $1."
+}
+
+rebuild_bot() {
+    local dir=$1 key answer=''
+    ready || die 'install what is missing (on Omarchy: sudo pacman -S --needed docker docker-compose docker-buildx git age python curl openssh rsync zip), then run this again.'
+    sudo systemctl start docker.service
+    # First everything that can fail for want of a key, then the changes.
+    [ "$2" = --empty ] || newest_backup "$dir"
+    ! sudo test -s "$REPO/server/.env" ||
+        read -r -p 'Settings from an earlier try are here. Press Enter to keep them, or type new: ' answer || true
+    if [ "$answer" = new ] || ! sudo test -s "$REPO/server/.env"; then settings "$dir"; fi
+    install_here yet
+    [ ! -f "$dir/env" ] || sudo install -m 600 -o root -g root "$dir/env" "$REPO/server/.env"
+    if [ -f "$dir/front_desk.db" ]; then
+        # The next backups are locked with the same key.
+        key=$(age-keygen -y "$dir/key" 2>/dev/null || sed -n 's/^# public key: //p' "$dir/key")
+        [ -z "$key" ] || printf 'BACKUP_REMOTE=git@github.com:%s.git\nAGE_RECIPIENT=%s\n' "$BACKUPS" "$key" |
+            sudo sh -c 'umask 077; cat > /etc/front-desk-backup/settings'
+        # One that already ran here is newer than the backup.
+        answer=backup
+        ! sudo test -e "$REPO/bot/data/front_desk.db" ||
+            read -r -p 'There is already a database here. Press Enter to keep it, or type backup to replace it: ' answer || true
+    fi
+    if [ -f "$dir/front_desk.db" ] && [ "$answer" = backup ]; then
+        say 'Putting the database back'
+        here "$PUT_DB" <"$dir/front_desk.db" || die 'the database could not be put back. Nothing was started. Paste this to Claude.'
+    fi
+
+    say 'Starting it here'
+    here "cd $REPO && docker compose up -d"
+    if ! wait_healthy here; then
+        here "cd $REPO && docker compose logs --tail 40; docker compose down" || true
+        die "the bot isn't healthy, so it was stopped. Paste this to Claude."
+    fi
+}
+
+rebuild() {
+    local ssh u
+    # A second run, for example because a key on GitHub was still missing, only finishes the timed jobs.
+    [ -n "$(here "$RUNNING")" ] || rebuild_bot "$sock" "${1:-}"
+
+    say 'Its timed jobs'
+    ssh='ssh -o BatchMode=yes -o IdentitiesOnly=yes'
+    github_key "$CODE" /srv/front-desk/.ssh/id_ed25519.pub \
+        "runuser -u frontdesk -- env GIT_SSH_COMMAND='$ssh -i /srv/front-desk/.ssh/id_ed25519' git -c safe.directory='*' -C $REPO push -q --dry-run git@github.com:$CODE.git HEAD:refs/heads/key-test"
+    if sudo test -f /etc/front-desk-backup/settings; then
+        github_key "$BACKUPS" /etc/front-desk-backup/id_ed25519.pub \
+            "GIT_SSH_COMMAND='$ssh -i /etc/front-desk-backup/id_ed25519 -o UserKnownHostsFile=/etc/front-desk-backup/known_hosts' git -C $REPO push -q --dry-run git@github.com:$BACKUPS.git HEAD:refs/heads/key-test"
+    fi
+    start_timers here
+    for u in site-data backup; do
+        [ "$(systemctl is-enabled "front-desk-$u.timer" 2>/dev/null)" != enabled ] || sudo systemctl start "front-desk-$u" ||
+            echo "front-desk-$u did not work: journalctl -u front-desk-$u -n 30"
+    done
+    say 'Front Desk runs on this machine. Look at Discord: it should be online.'
 }
 
 # ---------------------------------------------------------------- check
@@ -417,5 +575,6 @@ case "${1:-}" in
     last-copy) last_copy ;;
     minecraft) minecraft ;;
     players) players ;;
+    rebuild) rebuild "${2:-}" ;;
     *) sed -n '2,/^set /s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac
