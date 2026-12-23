@@ -1,7 +1,7 @@
 // The pages as the server renders them (what a crawler, a reader without JavaScript and the
 // first paint see), and their metadata. Ported from the markup checks that bot/tests/
 // test_sitegen.py and test_sitedata_site.py ran against the old static HTML files.
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -87,6 +87,15 @@ describe("home page: copy", () => {
     for (const want of ["How busy is it?", "Monkey SMP", "US Pacific"]) expect(faq, want).toContain(want);
     for (const machinery of ["/partner", "Mythic", "/shop"]) expect(faq, machinery).not.toContain(machinery);
     expect(HOME).toMatch(/<p class="counts label" id="counts"/); // live counts stay, as a wall label
+  });
+
+  test("joining is instant: no page says a mod approves new members", () => {
+    // the server joins as Invite Only (Server Settings > Access), so nobody waits on a mod
+    const llms = readFileSync(path.join(__dirname, "../../public/llms.txt"), "utf8");
+    for (const text of [unescape(HOME), llms]) {
+      expect(text).not.toMatch(/approves? (new members|it)|asks you to apply/i);
+    }
+    expect(unescape(section(HOME, "faq"))).toContain("straight away");
   });
 
   test("Monkey SMP is described as the Season 1 server: free, no mods, on its own domain", () => {
