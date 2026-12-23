@@ -13,8 +13,9 @@ All notable changes to this project are recorded here. The format follows
   the VPS is cancelled. `deploy/vps/install.sh` now works on Arch. `docs/HOSTING.md` has the steps ("Moving off
   the VPS"), when the VPS can go, and what a home machine changes.
 - `move.sh rebuild`, for a VPS that is gone before anything was copied: it sets Front Desk up at home from the newest
-  encrypted off-site backup and a new Discord token. `docs/HOSTING.md`, "When the VPS is already gone", says what the
-  backup doesn't have.
+  encrypted off-site backup and a new Discord token, and `move.sh rebuild-minecraft` does the same for Monkey SMP from its
+  Cloudflare R2 backup. `docs/HOSTING.md`, "When the VPS is already gone", says what the
+  backups don't have.
 
 - `smpcalendar`, for the Monkey SMP bot only (parked in Front Desk, in `server/smp.env.example`'s
   `LOADED_MODULES`): it reads the season's published calendar (Season 1's `.ics` in the public

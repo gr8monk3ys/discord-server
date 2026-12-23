@@ -15,7 +15,8 @@
 #
 # When the VPS is gone and nothing was copied, instead of all of the above but check and players:
 #
-#   move.sh rebuild     set the bot up here from its newest off-site backup and a new Discord token
+#   move.sh rebuild            set the bot up here from its newest off-site backup and a new Discord token
+#   move.sh rebuild-minecraft  set Monkey SMP up here from its newest backup in Cloudflare R2
 #
 # Two bots must never share one token, so nothing starts on one machine until the other has none.
 # Copies go to ~/vps-copy (mode 700): they hold passwords, tokens and member data. No secret is printed.
@@ -507,16 +508,41 @@ last_copy() {
 # ---------------------------------------------------------------- minecraft
 rcon_here() { here "cd $MINECRAFT/docker && docker compose exec -T monkey monkey rcon '$1'" </dev/null; }
 
+# "enough_memory": stops when Minecraft wants more memory than is free, unless it runs already.
+enough_memory() {
+    local memory
+    memory=$(sudo sed -n 's/^MEMORY_GB=//p' "$MINECRAFT/docker/.env")
+    [ "$(free -g | awk '/^Mem/ {print $7}')" -gt "$((${memory:-10} + 2))" ] || [ -n "$(here 'docker ps -q --filter name=monkey-smp')" ] ||
+        die "Minecraft wants ${memory:-10} GB and this machine hasn't that much free now. Close something (the Claude Code jobs use up to 24 GB), then run this again."
+}
+
+# "wait_minecraft": waits until the server answers, up to 20 minutes.
+wait_minecraft() {
+    local waited=0
+    until rcon_here list 2>/dev/null; do
+        [ "$waited" -lt "${WAIT_MINECRAFT:-1200}" ] || {
+            here "cd $MINECRAFT/docker && docker compose logs --tail 40 monkey"
+            die "Minecraft doesn't answer yet. Run this again in a while, or paste this to Claude."
+        }
+        sleep 15
+        waited=$((waited + 15))
+    done
+}
+
+# "monkey_user": the server's own user, as on the VPS. The timers run as it and call Docker, so it is in Docker's group.
+monkey_user() {
+    getent passwd monkey >/dev/null ||
+        sudo useradd --system --user-group --create-home --home-dir /home/monkey --shell /bin/sh monkey
+    sudo usermod -aG docker monkey
+}
+
 minecraft() {
-    local last memory unit units='' waited=0
+    local last unit units=''
     last=$(ls -d "$KEEP"/20*-last 2>/dev/null | tail -1) || true
     [ -n "$last" ] || die "run 'move.sh last-copy' first, so that only one copy of the world is ever live."
     if ! sudo test -d "$MINECRAFT/server"; then
         confirm "This puts Monkey SMP on this machine from $last."
-        # Its own user, as on the VPS. The timers run as it and call Docker, so it is in Docker's group.
-        getent passwd monkey >/dev/null ||
-            sudo useradd --system --user-group --create-home --home-dir /home/monkey --shell /bin/sh monkey
-        sudo usermod -aG docker monkey
+        monkey_user
         say 'Unpacking'
         # Owners go by name, so the numbers may differ between the machines. The server folder goes last:
         # it is what says "done" above.
@@ -527,20 +553,11 @@ minecraft() {
         sudo tar -C / -xpf "$last/minecraft.tar.gz"
         sudo systemctl daemon-reload
     fi
-    memory=$(sudo sed -n 's/^MEMORY_GB=//p' "$MINECRAFT/docker/.env")
-    [ "$(free -g | awk '/^Mem/ {print $7}')" -gt "$((${memory:-10} + 2))" ] || [ -n "$(here 'docker ps -q --filter name=monkey-smp')" ] ||
-        die "Minecraft wants ${memory:-10} GB and this machine hasn't that much free now. Close something (the Claude Code jobs use up to 24 GB), then run this again."
+    enough_memory
 
     say 'Starting Monkey SMP (the first start can take 15 minutes)'
     here "cd $MINECRAFT/docker && docker compose up -d --build"
-    until rcon_here list 2>/dev/null; do
-        [ "$waited" -lt "${WAIT_MINECRAFT:-1200}" ] || {
-            here "cd $MINECRAFT/docker && docker compose logs --tail 40 monkey"
-            die "Minecraft doesn't answer yet. Run this again in a while, or paste this to Claude."
-        }
-        sleep 15
-        waited=$((waited + 15))
-    done
+    wait_minecraft
     # Its timed jobs, backups to R2 included. Not the staff page and the website's status: they need a public
     # web address, which only the VPS had.
     while read -r unit; do
@@ -548,6 +565,112 @@ minecraft() {
     done <"$KEEP/minecraft-units"
     [ -z "$units" ] || here "systemctl enable --now$units"
     say "Monkey SMP runs on this machine. Next: 'move.sh players'."
+}
+
+# ---------------------------------------------------------------- rebuild-minecraft
+SMP=gr8monk3ys/monkey-smp-server
+SMP_REPO=/srv/monkey/repo
+R2_ENV=/etc/monkey-backup.env
+
+# "r2 ARGS": restic, reading only, with the settings in $R2_ENV.
+r2() { here "set -a; RESTIC_REPOSITORY=\$(sed -n 's/^RESTIC_REPOSITORY=//p' $R2_ENV); RESTIC_PASSWORD=\$(sed -n 's/^RESTIC_PASSWORD=//p' $R2_ENV)
+    AWS_ACCESS_KEY_ID=\$(sed -n 's/^AWS_ACCESS_KEY_ID=//p' $R2_ENV); AWS_SECRET_ACCESS_KEY=\$(sed -n 's/^AWS_SECRET_ACCESS_KEY=//p' $R2_ENV)
+    AWS_DEFAULT_REGION=auto; exec restic --no-lock --no-cache $1"; }
+
+# "as_monkey CMD...": runs CMD as the server's user, from a folder it can read.
+as_monkey() { sudo sh -c 'cd / && exec runuser -u monkey -- "$@"' - "$@"; }
+
+# "r2_settings": asks for the backup's address, keys and password until they open it, and keeps them in $R2_ENV.
+r2_settings() {
+    local address id secret password
+    say "Monkey SMP's backup is in Cloudflare R2, in the bucket monkey-smp-backups"
+    echo '1. In Cloudflare: R2 > Manage API tokens > Create an API token, "Object Read & Write", for that bucket only.'
+    echo '   It shows an Access Key ID, a Secret Access Key and an address that ends in .r2.cloudflarestorage.com.'
+    echo '2. The backup'"'"'s own password (RESTIC_PASSWORD) is in your password manager. Nobody can make a new one.'
+    while :; do
+        read -r -p 'The address (or Enter to stop): ' address || true
+        [ -n "$address" ] || die 'the backup is not open yet. Run this again when you have all four.'
+        address=${address#https://}; address=${address%%/*}
+        [[ $address =~ ^[a-z0-9.]+\.r2\.cloudflarestorage\.com$ ]] || { echo 'That is not an R2 address.'; continue; }
+        id=$(ask 'Access Key ID (not shown): ')
+        secret=$(ask 'Secret Access Key (not shown): ')
+        read -rs -p 'The backup password (not shown): ' password || true; echo
+        printf 'RESTIC_REPOSITORY=s3:https://%s/monkey-smp-backups\nAWS_ACCESS_KEY_ID=%s\nAWS_SECRET_ACCESS_KEY=%s\nAWS_DEFAULT_REGION=auto\nRESTIC_PASSWORD=%s\n' \
+            "$address" "$id" "$secret" "$password" | sudo sh -c "umask 077; cat > $R2_ENV"
+        if r2 'cat config' >/dev/null; then echo 'The backup opens.'; return 0; fi
+        sudo rm -f "$R2_ENV"
+        echo 'The backup does not open with these (the line above says why). Try again.'
+    done
+}
+
+rebuild_minecraft() {
+    local snapshot tag owner job world='' failed=''
+    # Every step below leaves alone what is there already, so a second run carries on where the first stopped.
+    ready && command -v restic >/dev/null || die 'install what is missing (on Omarchy: sudo pacman -S --needed docker docker-compose docker-buildx git age python curl openssh rsync zip restic), then run this again.'
+    sudo systemctl enable --now docker.service
+    sudo test -s "$R2_ENV" || r2_settings
+    # The newest one, but not one taken while the server could not be asked to save first ("unflushed").
+    snapshot=$(r2 'snapshots --json --tag world' | python3 -c '
+import json, sys
+whole = [s for s in json.load(sys.stdin) if "unflushed" not in (s.get("tags") or [])]
+last = max(whole, key=lambda s: s["time"])
+print(last["short_id"], last["time"][:16].replace("T", " "), "UTC")') || die 'the backup has no snapshot to restore. Paste this to Claude.'
+    echo "Newest backup of the world: ${snapshot#* }"
+
+    monkey_user
+    sudo install -d -o monkey -g monkey -m 755 /srv/monkey
+    sudo test -d "$SMP_REPO/.git" || as_monkey git clone -q "https://github.com/$SMP.git" "$SMP_REPO"
+    tag=$(as_monkey git -C "$SMP_REPO" tag -l 'v[0-9]*' --sort=-v:refname | sed -n 1p)
+    if ! sudo test -s "$MINECRAFT/docker/.env"; then
+        say "Setting up release $tag, the newest one"
+        read -r -p "Minecraft's rules for running a server are at https://aka.ms/MinecraftEULA. Type yes if you agree to them: " owner || true
+        [ "$owner" = yes ] || die 'the server only starts once you agree. Nothing was started.'
+        read -r -p 'Your Minecraft name (the server makes you its admin): ' owner || true
+        [[ $owner =~ ^[A-Za-z0-9_]{3,16}$ ]] || die 'that is not a Minecraft name. Run this again.'
+        as_monkey git -C "$SMP_REPO" checkout -q --detach "$tag"
+        sudo sh -c "umask 027; grep -v '^DEPLOY_WINDOW=' $SMP_REPO/deploy/monkey-deploy.env.example > /etc/monkey-deploy.env
+            echo DEPLOY_WINDOW=04:00-05:00 >> /etc/monkey-deploy.env; chown root:monkey /etc/monkey-deploy.env"
+        # The first run only puts the release's files in place, then asks for docker/.env.
+        as_monkey sh "$SMP_REPO/deploy/monkey-deploy.sh" || true
+        sudo test -f "$MINECRAFT/docker/.env.example" || die 'the release was not put in place (above). Paste this to Claude.'
+        printf 'EULA=TRUE\nOWNER=%s\nMEMORY_GB=10\nGAME_PORT=25565\nVOICE_PORT=24454\nMAP_PORT=127.0.0.1:8100\nTZ=America/Los_Angeles\nPUID=%s\nPGID=%s\n' \
+            "$owner" "$(id -u monkey)" "$(id -g monkey)" | sudo sh -c "cat > $MINECRAFT/docker/.env.new"
+    fi
+    if ! sudo test -d "$MINECRAFT/server"; then
+        say 'Bringing the world back (a few GB, so this can take a while)'
+        here "rm -rf $MINECRAFT/restore.partial"
+        r2 "restore ${snapshot%% *}:$MINECRAFT/server --target $MINECRAFT/restore.partial" || die 'the world did not arrive whole. Run this again.'
+        sudo test -f "$MINECRAFT/restore.partial/world/level.dat" || die 'the backup has no world in it. Paste this to Claude.'
+        here "chown -R monkey: $MINECRAFT/restore.partial && mv $MINECRAFT/restore.partial $MINECRAFT/server"
+        world=", with the world from ${snapshot#* }"
+    fi
+    # Last, because this file is what says "set up" above.
+    ! sudo test -f "$MINECRAFT/docker/.env.new" || here "chown monkey: $MINECRAFT/docker/.env.new && mv $MINECRAFT/docker/.env.new $MINECRAFT/docker/.env"
+    enough_memory
+
+    say 'Starting Monkey SMP (the first start downloads about 500 MB and can take 15 minutes)'
+    if sudo test -s "$MINECRAFT/.deployed"; then
+        here "cd $MINECRAFT/docker && docker compose up -d --build"
+    else
+        here "rm -f $MINECRAFT/.deploy-failed"
+        as_monkey sh "$SMP_REPO/deploy/monkey-deploy.sh" --now || true
+    fi
+    wait_minecraft
+
+    say 'Its timed jobs and backups'
+    # Root runs only its own copies of the backup scripts, from its own clone (monkey-smp-server, docs/LIVE.md).
+    here "umask 022; [ -d /opt/monkey/src/.git ] || git clone -q https://github.com/$SMP.git /opt/monkey/src; git -C /opt/monkey/src checkout -q --detach $tag
+        sh /opt/monkey/src/deploy/install-root.sh" || failed="$failed root-copies"
+    here "cp $SMP_REPO/deploy/monkey-deploy.service $SMP_REPO/deploy/monkey-deploy.timer $SMP_REPO/deploy/monkey-backup.service $SMP_REPO/deploy/monkey-backup.timer \
+        $SMP_REPO/deploy/monkey-restart.service $SMP_REPO/deploy/monkey-restart.timer /etc/systemd/system/ && systemctl daemon-reload"
+    for job in day week drops border outposts omens sieges; do
+        ! sudo test -f "$SMP_REPO/deploy/monkey-$job.sh" || here "sh $SMP_REPO/deploy/monkey-$job.sh --install" >/dev/null || failed="$failed $job"
+    done
+    here 'systemctl enable --now monkey-deploy.timer monkey-restart.timer'
+    if sudo systemctl start monkey-backup; then here 'systemctl enable --now monkey-backup.timer'; else failed="$failed backup"; fi
+    echo "On: $(systemctl list-unit-files 'monkey-*.timer' --state=enabled --no-legend | cut -d' ' -f1 | tr '\n' ' ')"
+    [ -z "$failed" ] || echo "These did not work yet, so paste this to Claude:$failed"
+    say "Monkey SMP runs on this machine$world. Next: 'move.sh players'."
 }
 
 # ---------------------------------------------------------------- players
@@ -576,5 +699,6 @@ case "${1:-}" in
     minecraft) minecraft ;;
     players) players ;;
     rebuild) rebuild "${2:-}" ;;
+    rebuild-minecraft) rebuild_minecraft ;;
     *) sed -n '2,/^set /s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac

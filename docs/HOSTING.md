@@ -180,7 +180,12 @@ What the backup doesn't have, and how each comes back:
   `APPEAL_SECRET` goes into the Vercel project too.
 - **Spotify:** new `client.env` values from the Spotify developer dashboard, then the "Spotify login gone" row above. The
   listening log starts again from the last 50 plays, and the playlists' pinned tracks are lost.
-- **Monkey SMP** has its own hourly backup in Cloudflare R2: gr8monk3ys/monkey-smp-server, docs/LIVE.md, "Restore".
+- **Monkey SMP** has its own hourly backup in Cloudflare R2, and `move.sh rebuild-minecraft` brings it back: the newest
+  release, the newest whole snapshot of the server folder, the timers and the backup itself. It asks for an R2 token made
+  in Cloudflare for the bucket `monkey-smp-backups`, the backup's own password (`RESTIC_PASSWORD`, only in the owner's
+  password manager), agreement to Minecraft's rules and the owner's Minecraft name. It needs `restic` and about 12 GB of
+  free memory, and a second run carries on where the first stopped. Off afterwards: Discord posts (the webhooks in
+  `/etc/monkey-deploy.env`), the map, the staff page and the website's status. Then `move.sh players`.
 
 The lost disk held keys, so take back what a stranger could use: the VPS's two old deploy keys on GitHub (Settings >
 Deploy keys, in both repositories), the R2 token in Cloudflare, and old webhooks in Discord. Then delete the DNS
