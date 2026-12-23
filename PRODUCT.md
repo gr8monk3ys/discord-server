@@ -35,10 +35,10 @@ page says so instead of inflating it.
   games and the rules embed; the site should match it, not drift from it.
 - Front Desk publishes live aggregates (no names, no IDs) to the `site-data` branch; the page
   shows them only when fresh.
-- Monkey SMP is the owner's paid-access modded Minecraft server (one access price for everyone via
-  Tebex, cosmetic-only perks). Season I opens Sat 7 Nov 2026, 5 PM Pacific (owner, 2026-10-29). The site gives it a
-  short section (what it is, the Season I date) that links to monkeysmp.lscaturchio.xyz; prices,
-  requirements and its rules live there and are not repeated here (owner, 2026-10-29).
+- Monkey SMP is the owner's Minecraft server: a free lifesteal economy SMP for Java and Bedrock, no
+  mods, cosmetics-only store. Season 1 opens Sat 30 Jan 2027, 5 PM Pacific. The site gives it a short
+  section (what it is, the Season 1 date) that links to playmonkeysmp.com; its rules, prices and
+  addresses live there and are not repeated here (owner, 2026-10-29).
 - Ban appeals live at `/appeal`; `/join` redirects to the permanent invite.
 
 ## Capabilities and Constraints

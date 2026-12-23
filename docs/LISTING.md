@@ -18,7 +18,7 @@ Reddit templates live in [growth/listing.md](growth/listing.md); this file is th
 | **Time zone** | US Pacific; people are mostly on in the evening |
 
 Regenerate the images with `python assets/make_icon.py` and `python assets/listing/make_banner.py`
-(both need Pillow).
+(both need Pillow, fonttools and brotli).
 
 The positioning, everywhere: a small, friendly co-op and PvE server. It is not a big competitive
 hub, so the text never promises a crowd, a schedule or activity that isn't there. No member
