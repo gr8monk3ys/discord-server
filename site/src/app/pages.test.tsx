@@ -99,9 +99,11 @@ describe("home page: copy", () => {
 
   test("Monkey SMP's heart rule matches the server: only spawn and the market are safe, claims don't stop fights", () => {
     // monkey-smp-server: GriefPrevention PvP.ProtectPlayersInLandClaims.PlayerOwnedClaims is false, and the
-    // rulebook says "PvP is on everywhere except spawn and the market".
+    // rulebook says "PvP is on everywhere except spawn and the market". Not "every kill": kills move at most one
+    // heart per 10 minutes (docs/relaunch/lifesteal.md there).
     const smp = unescape(section(HOME, "smp"));
-    expect(smp).toContain("every kill outside spawn and the market");
+    expect(smp).toContain("PvP, which is on everywhere except spawn and the market");
+    expect(smp).not.toContain("every kill");
     expect(smp).not.toMatch(/claimed bases?/);
   });
 
