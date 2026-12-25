@@ -282,9 +282,14 @@ switch() {
 # ---------------------------------------------------------------- rebuild
 BACKUPS=gr8monk3ys/front-desk-backups
 CODE=gr8monk3ys/discord-server
-# Reads the database on stdin into the container's data folder, keeping one that is already there.
+# Reads the database on stdin into the container's data folder. One that is already there is kept, with its
+# -wal: after a power cut the newest changes are only in that file.
 PUT_DB="cd $REPO && docker compose run --rm --no-deps -T bot sh -c 'set -e; cd /app/bot/data; cat > restore.tmp
-    [ ! -e front_desk.db ] || mv front_desk.db front_desk.db.before-\$(date +%s)
+    old=front_desk.db.before-\$(date +%s)
+    if [ -e front_desk.db ]; then
+        mv front_desk.db \$old
+        for end in -wal -shm; do [ ! -e front_desk.db\$end ] || mv front_desk.db\$end \$old\$end; done
+    fi
     rm -f front_desk.db-wal front_desk.db-shm; mv restore.tmp front_desk.db'"
 
 # "ask PROMPT": reads one line without showing it.
@@ -304,7 +309,7 @@ newest_backup() {
         GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 --branch backups "https://github.com/$BACKUPS.git" "$dir/backups" 2>/dev/null ||
         git clone -q --depth 1 --branch backups "git@github.com:$BACKUPS.git" "$dir/backups" ||
         die "can't read github.com/$BACKUPS from this machine. Run 'gh auth login', then this again."
-    file=$(ls "$dir"/backups/front_desk-*.db.gz.age | tail -1)
+    file=$(ls "$dir"/backups/front_desk-*.db.gz.age | tail -1) || die "there is no backup in github.com/$BACKUPS. Nothing was changed."
     echo "Newest: ${file##*/}"
 
     # The private key: a file with it somewhere in the home folder, or pasted.
@@ -321,8 +326,12 @@ newest_backup() {
         [ -s "$dir/key" ] || die 'nothing was changed. Without the key: "move.sh rebuild --empty" starts the bot with no history (no coins, levels or streaks).'
         age -d -i "$dir/key" -o "$dir/db.gz" "$file" || { rm -f "$dir/db.gz"; echo 'That key does not open the backup.'; }
     done
-    gzip -dc "$dir/db.gz" >"$dir/front_desk.db"
-    [ "$(python3 -c 'import sqlite3, sys; print(sqlite3.connect(sys.argv[1]).execute("PRAGMA integrity_check").fetchone()[0])' "$dir/front_desk.db")" = ok ] ||
+    # SQLite calls an empty file "ok" too, so ask for a table the bot always has.
+    gzip -dc "$dir/db.gz" >"$dir/front_desk.db" &&
+        [ "$(python3 -c 'import sqlite3, sys
+db = sqlite3.connect(sys.argv[1])
+db.execute("SELECT 1 FROM wallets LIMIT 1")
+print(db.execute("PRAGMA integrity_check").fetchone()[0])' "$dir/front_desk.db")" = ok ] ||
         die 'the backup is damaged. Nothing was changed. Paste this to Claude.'
     echo 'The backup is whole.'
 }
