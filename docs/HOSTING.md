@@ -1,11 +1,13 @@
 # Hosting Front Desk
 
-Front Desk runs on a rented VPS, the same one as Monkey SMP (next section). Until 2026-11 it ran
-on the owner's home PC, and the options further down are the guide that move came from. The bot
+Front Desk runs in Docker on one Linux machine, next to Monkey SMP (next section). That is a rented VPS until
+the owner runs "Moving off the VPS" below, and his own Linux machine from then on (his decision, 2026-12-21);
+the folders, users and timers are the same on both. Until 2026-11 it ran on his Windows PC, and the options
+further down are the guide that move came from. The bot
 only makes outgoing connections to Discord. It needs no domain, no open ports and no public IP
 address, on any of them.
 
-## The live VPS
+## The live host
 
 | | |
 |---|---|
@@ -42,21 +44,21 @@ Never run `git clean` in that checkout: `bot/data` is gitignored and holds the d
 
 ### Off-site backups
 
-A dead disk or a deleted VPS takes `bot/data/backups` with the database, so once a day
+A dead disk or a lost machine takes `bot/data/backups` with the database, so once a day
 `front-desk-backup.timer` runs `deploy/vps/front-desk-backup.sh`, which pushes an encrypted copy to the
 `backups` branch of the private repository `gr8monk3ys/front-desk-backups`:
 
 - The container makes the copy and sends it through a pipe, so root opens nothing in `bot/data`. It is
   integrity-checked first and is independent of the 04:00 backup. A stopped bot means a failed run.
-- `age` encrypts it to a public key. **The private key isn't on the VPS or on GitHub: the owner keeps it,
+- `age` encrypts it to a public key. **The private key isn't on the live host or on GitHub: the owner keeps it,
   and without it the backups can't be read by anyone.** A copy in a password manager is what makes this
-  survive losing a machine. The VPS can write backups but not read them.
+  survive losing a machine. The host can write backups but not read them.
 - The branch holds the newest 14 copies as one commit with no parent, so older copies leave it and it
   doesn't grow (a copy was 76 KB in November 2026). `PRIVACY.md` promises that limit: raising `KEEP`
   means changing that page too. GitHub may hold a dropped file for a while longer, still encrypted.
 - It posts to #mod-log once when backups start failing and once when they work again.
 
-The deploy key in `/etc/front-desk-backup` has to be able to force-push, so someone who takes over the VPS
+The deploy key in `/etc/front-desk-backup` has to be able to force-push, so someone who takes over the host
 could erase the branch. They would already have the live database, but not the older copies: clone the
 branch to a disk at home now and then if that matters. Only the database is copied: `server/.env` and
 `/srv/spotifyforge` are not.
@@ -67,7 +69,7 @@ branch to a disk at home now and then if that matters. Only the database is copi
 | Run one now | `systemctl start front-desk-backup` |
 | What is off-site? | `gh api repos/gr8monk3ys/front-desk-backups/git/trees/backups --jq '.tree[].path'` |
 
-To restore, on a machine with `age` and the private key (a Linux shell or Git Bash), never on the VPS:
+To restore, on a machine with `age` and the private key (a Linux shell or Git Bash), not as root on a rented one:
 
 ```bash
 git clone --depth 1 --branch backups git@github.com:gr8monk3ys/front-desk-backups.git
@@ -76,7 +78,7 @@ gzip -d front_desk.db.gz
 ```
 
 That file can be opened as it is. To put it back, stop the bot and send it in through the container, as
-root on the VPS from `/srv/front-desk/repo` (`cat` it over `ssh`; on a new VPS, do this at step 5 below instead
+root on the live host from `/srv/front-desk/repo` (`cat` it over `ssh`; on a new machine, do this at step 5 below instead
 of `migrate_host.py`):
 
 ```bash
@@ -89,14 +91,15 @@ docker compose start
 Try the first three commands once every few months, so a bad key shows up while there is still a database
 to copy.
 
-### Setting it up again (a new VPS)
+### Setting it up again (a new machine)
 
-Docker must be installed. The steps are ordered so that two bots never run at once:
+For a move from the VPS, use "Moving off the VPS" below: it does all of this. When the old machine is gone, use
+"When the VPS is already gone". These are the steps by hand. Docker must be installed, and `age` too where there is no `apt-get` (Arch). The steps are ordered so that two bots never run at once:
 
 1. Copy `deploy/vps/install.sh` over and run `sh install.sh` as root. It makes the user, the
    checkout, the key and the units and builds the image. It starts nothing.
 2. Add the key it prints to the repository (Settings, Deploy keys, write access on), and the backup key
-   it prints to `gr8monk3ys/front-desk-backups` the same way (a new VPS needs a new one; delete the old).
+   it prints to `gr8monk3ys/front-desk-backups` the same way (a new machine needs a new one; delete the old).
 3. Copy the secrets, from wherever the old host is, with no Windows paths in them and no CRs:
    `tr -d '\r' < server/.env | ssh root@VPS 'install -m 600 -o root -g root /dev/stdin /srv/front-desk/repo/server/.env'`.
    `FIELD_NOTES_SPOTIFY_HISTORY` is `/spotify/listening_history.jsonl`, the path inside the container.
@@ -131,6 +134,140 @@ Docker must be installed. The steps are ordered so that two bots never run at on
 
 What is deliberately not here: the Windows tasks (`Front Desk bot`, `Front Desk watchdog`,
 `Front Desk site data`). `/catchup` stays off unless `ANTHROPIC_API_KEY` is set, as it was on the PC.
+
+## Moving off the VPS
+
+`deploy/home/move.sh` moves everything on the VPS to the owner's Linux machine, one step at a time. Run it
+on that machine, as your normal user, from a clone of this repo. Each step says what comes next, and two bots
+never run at once. It asks for the SSH key's passphrase and for sudo; it prints no password or token.
+
+| Step | What it does | What stops |
+|---|---|---|
+| `move.sh look` | Lists what is really on the VPS and what this machine still lacks | nothing |
+| `move.sh copy` | Copies the VPS's whole disk to `~/vps-copy` and compares every file with its SHA-256 checksum | nothing (Minecraft pauses saving during its part) |
+| `move.sh install` | Makes the same users, folders and timers here and builds the image | nothing |
+| `move.sh switch` | Stops the bot on the VPS, brings its database, settings, keys and Spotify login over, starts it here | the bot, about five minutes |
+| `move.sh check` | Is the bot healthy here and stopped there, and did the timed jobs work | nothing |
+| `move.sh back` | Undoes `switch`, and takes along what happened since | the bot, about five minutes |
+| `move.sh last-copy` | Stops everything on the VPS, Minecraft too, copies again and wants every file to match | Minecraft |
+| `move.sh minecraft` | Starts Monkey SMP here from that last copy | nothing |
+| `move.sh players` | Connects the Minecraft server to playit.gg, so players can reach it | nothing |
+
+`~/vps-copy` holds passwords, tokens and member data: keep it off cloud drives, and delete it when the new
+home has worked for a while. What `move.sh` leaves on the VPS stays usable until the VPS is cancelled:
+
+- **Bot:** `move.sh back`.
+- **Minecraft:** stop it here (`sudo docker stop -t 150 monkey-smp-monkey-1`), then on the VPS
+  `cd /srv/monkey/MonkeySMP-Server/docker && docker compose up -d`. What players did here in between stays here.
+
+### When the VPS is already gone
+
+If it was cancelled before `move.sh copy` ran, ask the provider first whether the disk still exists: that copy would
+be complete. Without it, `move.sh rebuild` sets Front Desk up from its newest off-site backup. It checks the backup, the
+key and the token before it changes anything, prints none of them, and a second run carries on where the first stopped.
+
+| It asks for | Where that is |
+|---|---|
+| The backups' private key (`AGE-SECRET-KEY-1...`) | The owner's password manager; it also looks through the home folder itself. Without it: `move.sh rebuild --empty` starts with no coins, levels or streaks |
+| A new Discord token | [Developer Portal](https://discord.com/developers/applications) > Front Desk > Bot > Reset Token. The old token stops working, so the old disk can't start a second bot |
+| A webhook for #mod-log, optional | Edit Channel > Integrations > Webhooks. Without it there are no downtime alerts |
+| Two deploy keys on GitHub, one for this repository and one for the backups | `gh` adds them if you say yes, or it shows where to paste them |
+
+What the backup doesn't have, and how each comes back:
+
+- **Other settings in `server/.env`** (ban appeals, Twitch and YouTube, field notes, the Monkey SMP bridge) stay off
+  until they are filled in again from `server/.env.example`, as root, followed by `docker compose up -d`. A new
+  `APPEAL_SECRET` goes into the Vercel project too.
+- **Spotify:** new `client.env` values from the Spotify developer dashboard, then the "Spotify login gone" row above. The
+  listening log starts again from the last 50 plays, and the playlists' pinned tracks are lost.
+- **Monkey SMP** has its own hourly backup in Cloudflare R2, and `move.sh rebuild-minecraft` brings it back: the newest
+  release, the newest whole snapshot of the server folder, the timers and the backup itself. It asks for an R2 token made
+  in Cloudflare for the bucket `monkey-smp-backups`, the backup's own password (`RESTIC_PASSWORD`, only in the owner's
+  password manager), agreement to Minecraft's rules and the owner's Minecraft name. It needs `restic` and about 12 GB of
+  free memory, and a second run carries on where the first stopped. Off afterwards: Discord posts (the webhooks in
+  `/etc/monkey-deploy.env`), the map, the staff page and the website's status. The staff page (over Tailscale) and the
+  status can come back at home from the release after v3.6.0, which has their scripts: monkey-smp-server,
+  docs/STAFF-HOME.md and docs/LIVE.md, "The website's status at home". Then `move.sh players`.
+
+The lost disk held keys, so take back what a stranger could use: the VPS's two old deploy keys on GitHub (Settings >
+Deploy keys, in both repositories), the R2 token in Cloudflare, and old webhooks in Discord. Then delete the DNS
+records under "When the VPS can be cancelled", point 4.
+
+### When the VPS can be cancelled
+
+All of these, in this order:
+
+1. `move.sh last-copy` ended with "Every file on the VPS is on this machine, byte for byte".
+2. `move.sh check` says "All good" a day after the switch, with one restart of the machine in between.
+3. A player on another network has joined Monkey SMP by its usual Java address. (Bedrock can't join Season I, which
+   is modded. Season 1, the relaunch, opens to it: test it in the closed beta, "Bedrock and Season 1" below.)
+4. No DNS record points at the VPS any more. Its address goes to another customer afterwards, and whoever gets
+   it would answer for our names. In the `lscaturchio.xyz` zone (Vercel) those are the A records `play`,
+   `map`, `staff`, `yt`, `tt`, `list`, `find` and `rd` under `monkeysmp`, and the SRV records that lead to them.
+
+### How players reach Minecraft at home
+
+Through playit.gg. Its agent runs next to the server and connects outwards, so no router needs a change, the
+house's address stays hidden, and players use the same address whatever network the machine is on.
+
+1. Make a playit.gg account and a new Docker agent there. Run `move.sh players` and paste the agent's secret key.
+2. On playit.gg add a "Minecraft Java" tunnel to that agent, to `127.0.0.1:25565`, and join the address it shows.
+3. Point the SRV records (`_minecraft._tcp.monkeysmp` and the same under `yt`, `tt`, `list`, `find`, `rd`) at
+   the Java tunnel's host name and port. Java players keep typing `monkeysmp.lscaturchio.xyz`. Joins can't be
+   counted per address any more: the server sees playit.gg's name for all of them.
+
+#### Bedrock and Season 1
+
+Two more things once the relaunch build (Paper) runs, in the closed beta before launch. Neither has been tried yet:
+
+- **Bedrock tunnel.** Bedrock clients stopped using plain UDP (RakNet) in October 2026, so a custom UDP tunnel is no use.
+  Follow playit.gg's guide for Geyser: a "Minecraft Bedrock (NetherNet)" tunnel, playit 1.1.0 or newer, and the
+  settings it shows under "Configuration help" pasted into `server/plugins/Geyser-Spigot/config.yml` (one is a
+  private token, so not in git or chat). Bedrock reads no SRV records, so those players type the tunnel's own
+  address, with port 19132.
+- **Players' own addresses.** Through a tunnel every player seems to come from the same address, and LifeStealZ's
+  `antiAlt` then lets no kill move a heart. Turn on "Proxy Protocol", version 2, on the Java tunnel and
+  `proxies.proxy-protocol` in `server/config/paper-global.yml` at the same moment: with only one of the two,
+  nobody can join. Geyser may need `use-proxy-protocol` for its own connection to the server. Until this works, never use
+  `ban-ip`: it would ban everyone.
+
+The live map, the staff page and the website's "players online" were served from the VPS's public address. They
+stop with it: a home machine would need another tunnel for them.
+
+### Living on a home machine
+
+- **Restarts.** Docker, the bot, Minecraft and playit.gg all start with the machine. With an encrypted disk
+  (Omarchy's default) nothing starts until someone types the disk password, after a power cut too.
+- **Sleep.** `sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target` keeps the
+  machine from sleeping. `unmask` with the same names turns it back.
+- **Memory.** Minecraft takes `MEMORY_GB` (10) and the bot at most 512 MB. The Claude Code jobs on the same
+  machine may use up to 24 GB and 8 threads, so on a machine with less than about 40 GB, lower one of the two.
+- **Trust.** The game server is reachable by strangers and now shares a machine with everything else the owner
+  has on it. It runs in a container, but the `monkey` user its timers run as may use Docker, which is as good
+  as root. Keep the server and its plugins updated.
+- **No internet, no power, no bot.** There is no second machine. #mod-log can't warn about it either, because
+  the alert comes from the same machine.
+
+### Taking it on the road
+
+Before the machine is unplugged:
+
+```bash
+sudo systemctl start monkey-backup front-desk-backup                    # one more backup off this machine
+sudo docker stop -t 150 monkey-smp-monkey-1 front-desk playit           # Minecraft saves first; they stay stopped
+sudo sh -c 'cd / && tar -czf "$1/servers.tar.gz" srv/front-desk srv/spotifyforge srv/monkey etc/front-desk-backup etc/monkey-*.env etc/playit' - /run/media/$USER/NAME-OF-DISK
+systemctl poweroff
+```
+
+The third line puts everything on a USB disk (use its real name). It holds the tokens and passwords, so use an
+encrypted disk and carry it apart from the machine. At the other end, on any network that has internet:
+
+```bash
+sudo docker start front-desk monkey-smp-monkey-1 playit
+~/front-desk-move/deploy/home/move.sh check
+```
+
+No address changes, so players and DNS need nothing.
 
 ## The Monkey SMP bot
 
@@ -360,7 +497,7 @@ Never run `docker compose down -v` or `docker volume rm`: `-v` deletes the datab
 
 ### Off-box backups
 
-The live VPS has its own way of doing this ("Off-site backups" above); this is for any other box.
+The live host has its own way of doing this ("Off-site backups" above); this is for any other box.
 The nightly backups sit on the same disk as the database. If the VPS is deleted, both are gone.
 Copy them somewhere else once a day. Run `crontab -e` on the VPS and add one line (cron uses the
 server's clock, normally UTC; 13:00 UTC is after the 04:00 Pacific backup all year):

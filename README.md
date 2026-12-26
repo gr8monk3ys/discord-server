@@ -253,7 +253,7 @@ All times are Pacific. Every scheduled job catches up once after downtime and ne
 - **Task Scheduler task "Front Desk bot"** runs `server\.venv\Scripts\pythonw.exe main.py` in
   `bot\`, at boot (no sign-in needed) and at logon, and restarts it if it crashes. A lock file
   (`bot\data\bot.lock`) stops a second copy.
-- **Where it runs:** Docker on the VPS, in `/srv/front-desk/repo` (`docs/HOSTING.md`, "The live VPS").
+- **Where it runs:** Docker on the live host, in `/srv/front-desk/repo` (`docs/HOSTING.md`, "The live host").
 - **Logs:** `bot/data/bot.log` (rotated). **Database:** `bot/data/front_desk.db`.
   **Backups:** `bot/data/backups/`, 14 days kept, integrity-checked, on the same disk as the database;
   an encrypted copy goes off the machine daily, 14 kept (`docs/HOSTING.md`, "Off-site backups").
@@ -271,12 +271,12 @@ All times are Pacific. Every scheduled job catches up once after downtime and ne
 
 | Situation | Do this |
 |---|---|
-| Restart the bot | On the VPS, in `/srv/front-desk/repo`: `docker compose restart` |
+| Restart the bot | On the live host, in `/srv/front-desk/repo`: `docker compose restart` |
 | Update the bot | `git pull --ff-only && docker compose up -d --build` |
 | Bot offline | `docker compose ps`, then `docker compose logs --tail 100`, then restart. "already running" means another copy holds `bot.lock` |
-| Restore the database | `docs/HOSTING.md`, "The live VPS" |
+| Restore the database | `docs/HOSTING.md`, "The live host" |
 | A role won't be given out | The role must sit **below Front Desk** in Server Settings → Roles. Only the owner can move roles above the bot |
-| Run by hand (debugging) | Stop the VPS copy first (`docker compose stop`; `runuser -u frontdesk -- python3 server/watchdog.py --alert-only --pause 60` so it doesn't alert), and never leave two copies on one token |
+| Run by hand (debugging) | Stop the live copy first (`docker compose stop`; `runuser -u frontdesk -- python3 server/watchdog.py --alert-only --pause 60` so it doesn't alert), and never leave two copies on one token |
 | Watchdog status | `runuser -u frontdesk -- python3 server/watchdog.py --alert-only --check` (it needs `WATCHDOG_WEBHOOK_URL` from `server/.env` to report the webhook) |
 | Tests | `cd bot`, then `..\server\.venv\Scripts\python -m pytest -q` (about 4,200 tests); `cd server`, then `.venv\Scripts\python -m pytest -q tests` (275); `cd site`, then `bun install --frozen-lockfile`, `bun run lint`, `bun run typecheck`, `bun run test` and `bun run build` (the Next.js site; `bun run test:e2e` for Playwright). CI runs all three |
 | New roles or channels in `layout.py` | `cd server`, then `.venv\Scripts\python public_mode.py` (dry run) and `--apply`. It adds what is missing and never deletes; the one thing it takes away is a retired game's channel, which it moves to the staff-only archive (next row). The permission self-check lists what is still missing in 📋・mod-log |
