@@ -3,15 +3,19 @@
 Everything for the closed beta of Monkey SMP's Season 1 relaunch: the announcement to post, the sign-up
 questions, and the steps around them. Season 1 opens **Saturday 30 January 2027, 5 PM Pacific**; the beta runs
 **Monday 25 to Thursday 28 January**, once Season I has ended (23 January), with a whitelist of the testers.
-The Minecraft server is moving from the rented VPS to Lorenzo's own Linux machine (discord-server PR 98), so
-the join address and the Bedrock port are **to be confirmed**; nothing here names them. The world is wiped for launch on Friday 29 January. The relaunch itself is planned in
-gr8monk3ys/monkey-smp-server (`docs/relaunch/`; the beta dates are from its PR 242).
+The Minecraft server moves from the rented VPS to Lorenzo's own Linux machine, and players come in through
+playit.gg tunnels. The Java address is the one with the SRV record (no port); the Bedrock address is the
+Bedrock tunnel's name, port 19132, and it is only known once that tunnel exists (the rehearsal, 16 or 17
+January). The pinned post and the announcement name neither, and staff post both when the beta opens. The world
+is wiped for launch on Friday 29 January. The relaunch itself is planned in gr8monk3ys/monkey-smp-server:
+`docs/relaunch/home-box.md` has the dates, `docs/relaunch/platform.md` the join addresses and the tunnels.
 
 ## Which Discord
 
 Monkey SMP is moving to its own Discord server (`docs/HOSTING.md`, "The Monkey SMP bot"). `layout.py` and
 `public_mode.py` manage only this server, Lorenzo's Server, so where the beta lives depends on where Monkey SMP
-is when sign-ups open:
+is when sign-ups open on Monday 18 January. The rule: the Monkey SMP Discord if it exists and has members by
+then, otherwise this server.
 
 - **Still in this server:** `public_mode.py` makes everything (steps below, path A).
 - **Already in its own Discord:** make the role and channel there by hand (path B). `public_mode.py` has no
@@ -25,9 +29,16 @@ What `layout.py` adds for path A:
   see it. Front Desk pins the welcome post (`layout.POSTS["smp-beta"]`): dates, the wipe, what to test and where
   to report.
 
-## Steps
+## Steps, in order
 
-1. **Make the role and channel.**
+Recruiting waits until the server is ready, so nothing is posted before the go on Monday 18 January.
+
+**Before 18 January (server side, in gr8monk3ys/monkey-smp-server's `docs/relaunch/home-box.md`):** the playit.gg
+account by Friday 15 January, then the rehearsal on the Linux box on Saturday 16 or Sunday 17 January. The
+rehearsal makes the Bedrock tunnel, which gives the Bedrock address.
+
+1. **Monday 18 January, only on a go.** If the go-or-no-go says no, the beta moves with the launch and these
+   dates move too. On a go, pick the Discord (above) and make the role and channel.
    - Path A, this server: `cd server`, then `.venv\Scripts\python public_mode.py` (dry run: "create
      @Beta Tester" under Roles, "create #🧪・smp-beta (private)" under Private spaces, the post under Posts) and
      `--apply`.
@@ -35,25 +46,30 @@ What `layout.py` adds for path A:
      permissions. Create a text channel **🧪・smp-beta**, make it private, and add Beta Tester and the staff
      roles. Post and pin the welcome text from `layout.POSTS["smp-beta"]`, with that server's bug forum and
      ticket channel in place of `{#smp-forum}` and `{#help}`.
-2. **Make the sign-up form** from the questions below and put its link in the announcement. On path B, swap the
-   announcement's and form's channel names for that server's.
-3. **Post the announcement** in the announcements channel. Suggested image: the relaunch's Discord banner
-   (`marketing/discord-server-banner-960x540.png` in the relaunch kit).
+2. **Monday 18 January: make the sign-up form** from the questions below and put its link in the announcement.
+   On path B, swap the announcement's and form's channel names for that server's.
+3. **Monday 18 January: post the announcement** in the announcements channel. Suggested image: the relaunch's
+   Discord banner (`marketing/discord-server-banner-960x540.png` in the relaunch kit). Sign-ups run four days.
 4. **Friday 22 January, sign-ups close.** Pick testers: about half Java and half Bedrock, with some on phones and
    consoles, and Season I players first. Give each @Beta Tester and DM them that they're in.
-5. **Whitelist them** on the Minecraft server: `/whitelist add <name>` for Java, `/fwhitelist add <gamertag>`
-   for Bedrock (Floodgate's command, no `.` prefix needed). `fwhitelist` only works for a player who has joined
-   a Geyser server before; for one who hasn't, turn the whitelist off, let them join once, add them with
-   `/whitelist add ".<gamertag>"` and turn it back on.
-6. **Monday 25 January, the beta opens.** Post the confirmed Java address and the Bedrock address and port in
-   🧪・smp-beta. They aren't in the pinned post because the move to the home machine may change them.
+5. **Sunday 24 January, after the cutover** (the release, the tunnels' Season 1 settings and the new world, in
+   `platform.md`): turn the whitelist on with `/whitelist on`, then add the testers: `/whitelist add <name>` for
+   Java, `/fwhitelist add <gamertag>` for Bedrock (Floodgate's command, no `.` prefix needed). `fwhitelist` only
+   works for a player who has joined a Geyser server before; for one who hasn't, add them on Monday while
+   staff watch: turn the whitelist off, let them join once, add them with `/whitelist add ".<gamertag>"` and
+   turn it back on.
+6. **Monday 25 January, the beta opens.** Post the Java address (no port) and the Bedrock address and port
+   19132 in 🧪・smp-beta, copied from `platform.md`'s "Join addresses" as it stands that day. They aren't in the
+   pinned post so that it can't go stale. In the first hour, check with two testers that a kill moves a heart:
+   behind the tunnel two Bedrock players may share one address, and `platform.md` says what to change if they do.
 7. **Thursday 28 January, the beta ends.** Path A: in `layout.py`, move the `🧪・smp-beta` entry out of
    `04 · monkey smp` in `CATEGORIES` and into `RETIRED_CHANNELS` (the step skips a channel the layout still
    lists), update the tests that name it (`BETA` in `server/tests/test_smp_season.py`, which looks it up in
-   `CATEGORIES`, and `PRIVATE` in `test_focus_mode.py`), then run `public_mode.py --apply`: it moves the channel into the staff-only archive. Path B: make the channel
-   read-only or archive it by hand. Take @Beta Tester back if you like; the role itself can stay.
+   `CATEGORIES`, and `PRIVATE` in `test_focus_mode.py`), then run `public_mode.py --apply`: it moves the channel
+   into the staff-only archive. Path B: make the channel read-only or archive it by hand. Take @Beta Tester back
+   if you like; the role itself can stay. The server is wiped on Friday 29 January with the whitelist off.
 
-If beta footage will go into public clips (the relaunch calendar plans beta clips on 26 and 27 January), say so in
+If beta footage will go into public clips (the relaunch calendar films trailer takes on 25 and 26 January and posts beta clips on 26 and 27 January), say so in
 🧪・smp-beta when testers join.
 
 ## The announcement
@@ -67,7 +83,7 @@ Season 1 launches Saturday 30 January, 5 PM Pacific / 8 PM Eastern. Before that,
 
 **What's new**
 🪙 The economy SMP has a server shop, an auction house and player trading. Everyone starts broke.
-❤️ With lifesteal, a kill outside safe zones steals a heart. You start with 10 and can hold 20.
+❤️ PvP is on everywhere except spawn and the market, and kills take hearts. You start with 10 and can hold 20.
 🏠 A golden shovel claims your base and protects it from griefing and theft, though not from fights.
 📱 Java and Bedrock with no mods, so phone, console and PC all play in the same jungle.
 🆓 Free to play. The store is cosmetic only and nothing you can buy gives an edge.
