@@ -185,7 +185,9 @@ What the backup doesn't have, and how each comes back:
   in Cloudflare for the bucket `monkey-smp-backups`, the backup's own password (`RESTIC_PASSWORD`, only in the owner's
   password manager), agreement to Minecraft's rules and the owner's Minecraft name. It needs `restic` and about 12 GB of
   free memory, and a second run carries on where the first stopped. Off afterwards: Discord posts (the webhooks in
-  `/etc/monkey-deploy.env`), the map, the staff page and the website's status. Then `move.sh players`.
+  `/etc/monkey-deploy.env`), the map, the staff page and the website's status. The staff page (over Tailscale) and the
+  status can come back at home from the release after v3.6.0, which has their scripts: monkey-smp-server,
+  docs/STAFF-HOME.md and docs/LIVE.md, "The website's status at home". Then `move.sh players`.
 
 The lost disk held keys, so take back what a stranger could use: the VPS's two old deploy keys on GitHub (Settings >
 Deploy keys, in both repositories), the R2 token in Cloudflare, and old webhooks in Discord. Then delete the DNS
