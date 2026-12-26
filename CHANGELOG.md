@@ -17,6 +17,12 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- The Monkey SMP channels' pinned posts and topics (rules, FAQ, commands, founding roster, the forum,
+  the chat channel) and the welcome post's Minecraft line describe Season 1, the free relaunch, from
+  the SMP repo's docs/relaunch: Java and Bedrock, no mods, claims with a golden shovel, hearts, and
+  28 rules with the full rulebook at https://playmonkeysmp.com/guide/rules. They no longer send anyone
+  to the old website, a pass or a modpack. "Free" is tied to Season 1, and Season I's founding roster
+  is marked closed. A test pins it.
 - The server's own art takes the look of the owner's site (owner, 2026-12-22): one pale line on dark
   green. The icon and the three bot avatars keep their marks and sit at a round table with one open
   seat. The banner and link preview seat every game at that table with its own seal, a one-stroke
