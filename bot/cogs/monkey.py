@@ -18,11 +18,11 @@ command says the bridge is not set up.
   the friend: proof shows the player agreed, not who the linker is, and `/smp remove` alone
   lets the friend link it again, but a friend who is timed out or banned carries no chat (a
   ban holds the name too). A link is only that: it never
-  gives anyone access to Monkey SMP. Access is a paid pass that staff grant by hand or
-  through the store, and this bot never sends `whitelist` or any other command that
+  gives anyone access to Monkey SMP. Season 1 (from 30 Jan 2027) is free to join and
+  needs no pass (the website, R.JOIN_URL, says how), and this bot never sends `whitelist` or any other command that
   changes the server (`R.sendable`); the one exception is opt-in, REFERRAL_GRANT=rcon, and
   covers only the referral's two wardrobe scores (`R.grant_sendable`, `grant_call`).
-  `/smp unlink`, leaving or a ban forget the link and nothing else, so a paying player keeps
+  `/smp unlink`, leaving or a ban forget the link and nothing else, so a player keeps
   their access. Staff link a name for a member with
   `/smp adopt` and forget one with `/smp remove`.
 - Chat, both ways, in the Monkey SMP channel. Discord to Minecraft is a `tellraw` over RCON,
@@ -115,7 +115,7 @@ NUDGE_HINT = " Away for a while? `/smp nudges on` and I'll DM you once with what
 NUDGE_CHOICES = [app_commands.Choice(name="on: DM me once if I'm away a week", value="on"),
                  app_commands.Choice(name="off: no DMs", value="off")]
 # How a member gets onto Monkey SMP. {help} is the help channel (a mention when it exists).
-ACCESS = f"for that you need a Monkey SMP pass, from <{R.PASS_URL}> or through a ticket in {{help}}."
+ACCESS = f"how to join is at <{R.JOIN_URL}> ({R.SEASON_1}), or ask in a ticket in {{help}}."
 
 
 def now() -> int:
@@ -530,7 +530,7 @@ class MonkeySmp(commands.Cog):
         if here and signature == self.last_signature:
             return "skipped"
         text = R.panel_text(self.status, self.names, self.down_since)
-        text += (f"\n\nWant to play? You need a Monkey SMP pass: {R.PASS_URL}, or open a ticket in "
+        text += (f"\n\nWant to play? {R.SEASON_1}: how to join is at {R.JOIN_URL}, or open a ticket in "
                  f"{self.help_ref()}. `/smp link` connects your Minecraft name to chat and playtime here.")
         embed = style.embed(title="Monkey SMP", description=text[:4000], footer=style.label("monkey smp", "minecraft"),
                             color=style.FOREST if self.status is not None else style.MUTED)

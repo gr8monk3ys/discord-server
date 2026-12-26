@@ -388,7 +388,7 @@ def with_env(fn, monkeypatch, environ=None, with_channel=True):
         monkeypatch.setattr(cogmod, "now", lambda: env.t)
         try:
             await fn(env)
-            # Monkey SMP access is a paid pass staff grant: nothing the bot does touches the whitelist
+            # a link is not access to Monkey SMP: nothing the bot does touches the whitelist
             assert env.rcon.sent("whitelist") == [], env.rcon.sent("whitelist")
         finally:
             await db.close()
@@ -471,7 +471,7 @@ def test_panel_is_posted_once_then_edited_in_place(monkeypatch):
         assert panel.pinned and panel.kwargs["allowed_mentions"].everyone is False
         assert "🟢 **Online** · 1 / 20 players" in panel.text and "Steve" in panel.text
         assert "/smp link" in panel.text and "Fabric 1.21.1" in panel.text
-        assert f"You need a Monkey SMP pass: {R.PASS_URL}" in panel.text and "whitelist" not in panel.text
+        assert f"{R.SEASON_1}: how to join is at {R.JOIN_URL}" in panel.text and "pass" not in panel.text and "whitelist" not in panel.text
         assert await env.cog.meta_get(cogmod.PANEL_KEY) == f"{env.guild.smp.id}:{panel.id}"
         await env.poll()
         await env.poll()
@@ -598,7 +598,7 @@ def test_link_records_the_name_and_sends_nothing_to_the_server(monkeypatch):
         assert reply["content"] == linked_reply(env, "Steve_01", reply)
         assert reply["ephemeral"] is True and reply["allowed_mentions"].users is False
         # the truth: a link is not access, and the reply says where access comes from
-        assert "doesn't get you onto the server" in reply["content"] and f"<{R.PASS_URL}>" in reply["content"]
+        assert "doesn't get you onto the server" in reply["content"] and f"<{R.JOIN_URL}>" in reply["content"]
         assert env.rcon.commands == [] and await env.links() == [("Steve_01", U1, "ok")]
         assert env.mod_lines() == [f"<@{U1}> linked the Minecraft name `Steve_01`"]
         assert (await env.link(U1, "steve_01"))["content"] == MESSAGES["already"].format(name="Steve_01")
@@ -606,14 +606,14 @@ def test_link_records_the_name_and_sends_nothing_to_the_server(monkeypatch):
     with_env(go, monkeypatch)
 
 
-def test_replies_point_to_the_pass_and_the_help_channel(monkeypatch):
+def test_replies_point_to_how_to_join_and_the_help_channel(monkeypatch):
     async def go(env):
-        assert env.cog.access_text().endswith("through a ticket in #help.")  # no help channel: its name
+        assert env.cog.access_text().endswith("ask in a ticket in #help.")  # no help channel: its name
         env.guild.text_channels.append(FakeText(4, config.HELP_CHANNEL, env.guild))
-        assert "through a ticket in <#4>." in (await env.link(U1, "Steve"))["content"]
+        assert "ask in a ticket in <#4>." in (await env.link(U1, "Steve"))["content"]
         assert (await env.link(U2, "STEVE"))["content"] == MESSAGES["taken"].format(help="<#4>")
         await env.poll()
-        assert R.PASS_URL in env.posts[0].text and "open a ticket in <#4>" in env.posts[0].text
+        assert R.JOIN_URL in env.posts[0].text and "open a ticket in <#4>" in env.posts[0].text
         for text in (*MESSAGES.values(), cogmod.ACCESS, cogmod.UNLINKED_HINT):
             assert "whitelist" not in text.lower(), text
             assert all(ord(c) < 0x2000 for c in text), text  # no emoji in the copy
@@ -854,7 +854,7 @@ def test_unlink_forgets_the_link_and_nothing_else(monkeypatch):
 
 
 def test_members_who_leave_or_are_banned_lose_the_link_not_their_access(monkeypatch):
-    """A paying player who leaves the Discord, or is banned from it, keeps their pass: the
+    """A player who leaves the Discord, or is banned from it, keeps their access: the
     bot forgets the link and sends nothing to the Minecraft server."""
     async def go(env):
         await env.link(U1, "Steve")
