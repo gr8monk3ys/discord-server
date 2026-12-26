@@ -1,8 +1,8 @@
 # Monkey SMP Season 1 closed beta
 
 Everything for the closed beta of Monkey SMP's Season 1 relaunch: the announcement to post, the sign-up
-questions, and the steps around them. Season 1 opens **Saturday 30 January 2027, 5 PM Pacific**; the beta runs
-**Monday 25 to Thursday 28 January**, with a whitelist of the testers. Season I is over: its rented VPS was
+questions, and the steps around them. Season 1 opens Saturday 30 January 2027, 5 PM Pacific; the beta runs
+Monday 25 to Thursday 28 January, with a whitelist of the testers. Season I is over: its rented VPS was
 cancelled in December. Season 1 runs on Lorenzo's own Linux machine, and players come in through
 playit.gg tunnels. The Java address is the one with the SRV record (no port); the Bedrock address is the
 Bedrock tunnel's name, port 19132, and it is only known once that tunnel exists (the rehearsal, 16 or 17
