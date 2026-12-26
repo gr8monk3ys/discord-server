@@ -2,8 +2,8 @@
 
 Everything for the closed beta of Monkey SMP's Season 1 relaunch: the announcement to post, the sign-up
 questions, and the steps around them. Season 1 opens **Saturday 30 January 2027, 5 PM Pacific**; the beta runs
-**Monday 25 to Thursday 28 January**, once Season I has ended (23 January), with a whitelist of the testers.
-The Minecraft server moves from the rented VPS to Lorenzo's own Linux machine, and players come in through
+**Monday 25 to Thursday 28 January**, with a whitelist of the testers. Season I is over: its rented VPS was
+cancelled in December. Season 1 runs on Lorenzo's own Linux machine, and players come in through
 playit.gg tunnels. The Java address is the one with the SRV record (no port); the Bedrock address is the
 Bedrock tunnel's name, port 19132, and it is only known once that tunnel exists (the rehearsal, 16 or 17
 January). The pinned post and the announcement name neither, and staff post both when the beta opens. The world
@@ -38,7 +38,9 @@ account by Friday 15 January, then the rehearsal on the Linux box on Saturday 16
 rehearsal makes the Bedrock tunnel, which gives the Bedrock address.
 
 1. **Monday 18 January, only on a go.** If the go-or-no-go says no, the beta moves with the launch and these
-   dates move too. On a go, pick the Discord (above) and make the role and channel.
+   dates move too. On a go, pick the Discord (above) and make the role and channel. If PR 108 (Season 1
+   texts for the Monkey SMP channels) has merged by then, the same `--apply` puts its texts up too, which is
+   fine: Season I is no longer running.
    - Path A, this server: `cd server`, then `.venv\Scripts\python public_mode.py` (dry run: "create
      @Beta Tester" under Roles, "create #🧪・smp-beta (private)" under Private spaces, the post under Posts) and
      `--apply`.
@@ -89,7 +91,7 @@ Season 1 launches Saturday 30 January, 5 PM Pacific / 8 PM Eastern. Before that,
 🆓 Free to play. The store is cosmetic only and nothing you can buy gives an edge.
 
 **Beta dates**
-Monday 25 January to Thursday 28 January, right after Season I ends on 23 January.
+Monday 25 January to Thursday 28 January, the week before launch.
 The beta world is wiped when the beta ends. Nothing you earn carries into Season 1.
 
 **What testers do**
@@ -114,7 +116,7 @@ them. In Google Forms, set "Collect email addresses" to Do not collect.
 
 **Title:** Monkey SMP Season 1: closed beta sign-up
 
-**Description:** The closed beta runs Monday 25 January to Thursday 28 January, right after Season I ends.
+**Description:** The closed beta runs Monday 25 January to Thursday 28 January, the week before launch.
 The beta world is wiped when it ends, so nothing carries into Season 1. Sign-ups close Friday 22 January. If
 you're picked, you'll get a DM on Discord before 25 January.
 

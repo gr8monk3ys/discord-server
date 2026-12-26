@@ -569,8 +569,7 @@ POSTS = {
             [
                 "Thanks for testing. You're here to help us break Season 1 before it opens.",
                 "",
-                "The beta runs Monday 25 January to Thursday 28 January, right after Season I ends "
-                "on 23 January.",
+                "The beta runs Monday 25 January to Thursday 28 January, the week before launch.",
                 "Staff post the beta server's address in this channel when it opens. Java and "
                 "Bedrock both work, no mods.",
                 "The world is wiped when the beta ends. Nothing you earn carries into Season 1.",
