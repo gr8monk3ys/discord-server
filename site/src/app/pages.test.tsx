@@ -1,7 +1,7 @@
 // The pages as the server renders them (what a crawler, a reader without JavaScript and the
 // first paint see), and their metadata. Ported from the markup checks that bot/tests/
 // test_sitegen.py and test_sitedata_site.py ran against the old static HTML files.
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -19,7 +19,7 @@ import { RuleList } from "@/components/Rules";
 import games from "@/data/generated/games.json";
 import rules from "@/data/generated/rules.json";
 import { FIELDS } from "@/lib/appeal-form";
-import { DESCRIPTION, JSON_LD, SEASON_START, SEASON_TEXT, SHARE, TITLE } from "@/lib/home";
+import { DESCRIPTION, JSON_LD, SEASON_DAY, SEASON_START, SEASON_TEXT, SHARE, TITLE } from "@/lib/home";
 import { AI_CRAWLERS, CANONICAL, INVITE_URL } from "@/lib/site";
 
 const render = (el: unknown) => renderToStaticMarkup(el as ReactElement);
@@ -87,6 +87,38 @@ describe("home page: copy", () => {
     for (const want of ["How busy is it?", "Monkey SMP", "US Pacific"]) expect(faq, want).toContain(want);
     for (const machinery of ["/partner", "Mythic", "/shop"]) expect(faq, machinery).not.toContain(machinery);
     expect(HOME).toMatch(/<p class="counts label" id="counts"/); // live counts stay, as a wall label
+  });
+
+  test("joining is instant: no page says a mod approves new members", () => {
+    // the server joins as Invite Only (Server Settings > Access), so nobody waits on a mod
+    const llms = readFileSync(path.join(__dirname, "../../public/llms.txt"), "utf8");
+    for (const text of [unescape(HOME), llms]) {
+      expect(text).not.toMatch(/approves? (new members|it)|asks you to apply/i);
+    }
+    expect(unescape(section(HOME, "faq"))).toContain("straight away");
+  });
+
+  test("Monkey SMP is described as the Season 1 server: free, no mods, on its own domain", () => {
+    const html = unescape(HOME);
+    expect(html).toContain('href="https://playmonkeysmp.com"');
+    for (const old of ["modded", "takes a pass", "its own pass", "https://monkeysmp.lscaturchio.xyz"]) {
+      expect(html, old).not.toContain(old);
+    }
+  });
+
+  test("Monkey SMP is not said to be free before Season 1 opens: the old season runs until the relaunch", () => {
+    for (const id of ["features", "faq"]) expect(section(HOME, id), id).toContain(`Season 1 opens on ${SEASON_DAY}`);
+    expect(unescape(HOME)).not.toMatch(/Monkey SMP, the owner's free|Both are free/);
+  });
+
+  test("Monkey SMP's heart rule matches the server: only spawn and the market are safe, claims don't stop fights", () => {
+    // monkey-smp-server: GriefPrevention PvP.ProtectPlayersInLandClaims.PlayerOwnedClaims is false, and the
+    // rulebook says "PvP is on everywhere except spawn and the market". Not "every kill": kills move at most one
+    // heart per 10 minutes (docs/relaunch/lifesteal.md there).
+    const smp = unescape(section(HOME, "smp"));
+    expect(smp).toContain("PvP, which is on everywhere except spawn and the market");
+    expect(smp).not.toContain("every kill");
+    expect(smp).not.toMatch(/claimed bases?/);
   });
 
   test("the Monkey SMP season date is in the page before any script runs", () => {
