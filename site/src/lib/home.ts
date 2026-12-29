@@ -22,6 +22,8 @@ export const OG_ALT = "Chill gamers. No tryhards, no toxicity. Server banner lis
 // When the Monkey SMP relaunch, Season 1, opens (Sat 30 Jan 2027, 5 PM Pacific; LAUNCH_AT in the SMP
 // repo's site/config.json). home.test.ts fails two weeks after this date, so it can't go stale quietly.
 export const SEASON_START = "2027-01-31T01:00:00Z";
+/** The same day written out, for sentences. llms.txt repeats it. */
+export const SEASON_DAY = "Saturday 30 January 2027";
 export const SEASON_TEXT = "Season 1 · Sat\u00a030\u00a0Jan, 5\u00a0PM\u00a0Pacific";
 
 export const JSON_LD = {

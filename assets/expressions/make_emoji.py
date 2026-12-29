@@ -1,38 +1,36 @@
-"""Custom emoji pack for the server, in the Field Notebook style of the server icon and the
-bot avatars (../marks.py).
+"""Custom emoji pack for the server, in the style of the server icon and the bot avatars
+(../one_line.py, ../marks.py).
 
-    python make_emoji.py        # writes emoji/<name>.png (128x128, transparent corners)
+    python make_emoji.py        # writes emoji/<name>.png (128x128, transparent corners) and contact-sheet.png
 
-One construction for every emoji: a night-paper stamp (a rounded square with the sand hairline
-on its edge) carrying one flat mark in one ink. The mark is either a drawn glyph or a word of
-one to three characters set in Bahnschrift Bold, whose width axis is narrowed just enough for
-the word to fill the stamp. The stamp is what makes the set work on both Discord themes: the
-mark always sits on night paper, so pen green keeps the same contrast on a white chat as on a
-dark one.
+One construction for every emoji: a dark green stamp (a rounded square with a hairline on its
+edge) carrying one mark drawn with one pen. The mark is either a drawing or a word of one to
+three characters in Lorenzo Hand, thickened to the weight of the drawings. The stamp is what
+makes the set work on both Discord themes: the mark always sits on the same green, so it keeps
+the same contrast on a white chat as on a dark one.
 
 The ink says what kind of emoji it is:
 
-    PEN    wins, hype and the server's own things
-    INK    neutral words and looks (afk, brb, ez, sus)
+    PEN    wins, hype, neutral words and the server's own things
     MUTED  losses, salt and bad connections
 
 Emoji are shown at 22 to 48 px, so every mark is one idea whose main strokes are at least 8
-units thick on the 128-unit grid; anything thinner (the skull's teeth) is a
-detail the mark still reads without. Everything is drawn at 8x and downsampled with LANCZOS;
-there is no noise and nothing random, so a re-run writes the same pixels. The paper grain of
-the icon is left out on purpose: it cannot be seen at these sizes.
-
-To check a change by eye, look at it at 32 and 22 px on both a dark (49, 51, 56) and a white
-background, as contact-sheet.png does for the set as committed.
+units thick on the 128-unit grid; anything thinner is a detail the mark still reads without.
+Everything is drawn at 8x and downsampled with LANCZOS; nothing is random, so a re-run writes
+the same pixels. contact-sheet.png shows the set at 64, 32 and 22 px on both themes.
 """
 import math
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import marks
+from one_line import GROUND as NIGHT
+from one_line import HAIR as HAIRLINE
+from one_line import LINE as PEN
+from one_line import hand, smooth
 
 OUT = Path(__file__).with_name("emoji")
 
@@ -40,28 +38,14 @@ SIZE = 128  # the grid every coordinate below is in, and the size of the PNG
 SS = 8  # draw at 8x and scale down, so curves and slanted strokes come out smooth
 C = SIZE / 2
 
-# Field Notebook, dark side (site/style.css)
-NIGHT, PEN, HAIRLINE = (17, 19, 23), (66, 169, 121), (41, 44, 50)
-INK, MUTED = (250, 250, 250), (171, 176, 186)
+MUTED = (143, 181, 158)
 
 RADIUS = 28  # corner radius of the stamp
 EDGE = 2.5  # hairline on its edge
 
-# The one lettering face. A variable font: weight stays at Bold, width is fitted per word.
-FONT = Path("C:/Windows/Fonts/bahnschrift.ttf")
-BOLD = 700
-WIDTHS = (100, 92, 84, 75)  # widest first; 75 is the font's Condensed
-
-
-def font(size, width):
-    f = ImageFont.truetype(str(FONT), max(1, round(size)))
-    f.set_variation_by_axes([BOLD, width])
-    return f
-
-
 # ---------------------------------------------------------------- the stamp
 class Stamp:
-    """Night paper to draw on, in grid units. finish() cuts the stamp out of it."""
+    """Dark green to draw on, in grid units. finish() cuts the stamp out of it."""
 
     def __init__(self):
         self.img = Image.new("RGB", (SIZE * SS, SIZE * SS), NIGHT)
@@ -100,20 +84,15 @@ class Stamp:
                                    translate=(shift[0] * SS, shift[1] * SS), fillcolor=NIGHT)
         self.d = ImageDraw.Draw(self.img)
 
-    def word(self, text, ink=PEN, cap=64, max_width=98):
-        """`text` centred on the stamp, `cap` units tall, in the widest width that fits."""
-        ref = 400
-        for width in WIDTHS:
-            x0, y0, x1, y1 = font(ref, width).getbbox(text)
-            k = cap * SS / (y1 - y0)
-            if (x1 - x0) * k <= max_width * SS:
-                break
-        else:  # too long even condensed: give up height instead
-            k = max_width * SS / (x1 - x0)
-        f = font(ref * k, width)
+    def word(self, text, ink=PEN, cap=62, max_width=92):
+        """`text` centred on the stamp, up to `cap` units tall and `max_width` wide, as thick as the drawings."""
+        ref, bold = 400, 3 * SS
+        x0, y0, x1, y1 = hand(ref).getbbox(text)
+        size = ref * min(cap * SS / (y1 - y0), max_width * SS / (x1 - x0))
+        f, mid = hand(size), C * SS
         x0, y0, x1, y1 = f.getbbox(text)
-        full = SIZE * SS
-        self.d.text(((full - (x1 - x0)) / 2 - x0, (full - (y1 - y0)) / 2 - y0), text, font=f, fill=ink)
+        self.d.text((mid - (x0 + x1) / 2, mid - (y0 + y1) / 2), text, font=f, fill=ink, stroke_width=bold,
+                    stroke_fill=ink)
         return self
 
     def finish(self):
@@ -147,21 +126,13 @@ def curve(p0, c, p1, n=24):
             for t in (i / n for i in range(n + 1))]
 
 
-def blade(s, base_x, tip, half_w=8, base_y=100):
-    """A blade of grass: straight up out of the ground, then bending over to its tip."""
-    knee = tip[1] + (base_y - tip[1]) * 0.3
-    left = curve((base_x - half_w, base_y), (base_x - half_w, knee), tip)
-    right = curve(tip, (base_x + half_w, knee), (base_x + half_w, base_y))
-    s.poly(left + right)
-
-
 # ---------------------------------------------------------------- words
 def gg():
     return Stamp().word("GG")
 
 
 def ez():
-    return Stamp().word("EZ", INK)
+    return Stamp().word("EZ")
 
 
 def lfg():
@@ -181,11 +152,11 @@ def ff():
 
 
 def afk():
-    return Stamp().word("AFK", INK)
+    return Stamp().word("AFK")
 
 
 def brb():
-    return Stamp().word("BRB", INK)
+    return Stamp().word("BRB")
 
 
 def clutch():
@@ -194,62 +165,56 @@ def clutch():
 
 # ---------------------------------------------------------------- glyphs
 def mvp():
-    """A trophy cup."""
+    """A trophy cup, in one line from the foot up."""
     s = Stamp()
-    for cx, start, end in ((40, 90, 270), (88, -90, 90)):  # the handles
-        s.arc(cx, 42, 13, start, end, 8)
-    s.box(36, 22, 92, 33, radius=3)  # rim
-    s.pie(40, -14, 88, 74, 0, 180)  # bowl
-    s.box(58, 70, 70, 90)  # stem
-    s.box(38, 88, 90, 102, radius=4)  # foot
+    for cx, start, end in ((38, 90, 270), (90, -90, 90)):  # the handles
+        s.arc(cx, 42, 12, start, end, 7)
+    bowl = curve((64, 74), (88, 72), (89, 25)) + curve((39, 25), (40, 72), (64, 74))
+    s.line([(40, 103), (88, 103), (64, 103), *bowl], 9)
     return s
 
 
 def rip():
     """A skull."""
     s = Stamp()
-    s.disc(C, 54, 39, MUTED, ry=35)  # cranium
-    s.box(42, 68, 86, 108, radius=9, ink=MUTED)  # jaw
-    for cx in (47, 81):
-        s.disc(cx, 60, 11, NIGHT, ry=12)
-    s.poly([(64, 73), (58, 84), (70, 84)], NIGHT)  # nose
-    for x in (54.5, 64, 73.5):  # the gaps between the teeth
-        s.line([(x, 97), (x, 110)], 4.5, NIGHT)
+    s.line(smooth([(46, 84), (26, 66), (32, 34), (64, 22), (96, 34), (102, 66), (82, 84)]), 9, MUTED)
+    s.line([(46, 84), (46, 105), (82, 105), (82, 84)], 9, MUTED)
+    s.line([(64, 92), (64, 105)], 7, MUTED)
+    for cx in (49, 79):
+        s.disc(cx, 58, 9, MUTED, ry=10)
     return s
 
 
 def fire():
-    """A flame with a hollow heart."""
+    """A flame, with a smaller one inside."""
     s = Stamp()
-    s.poly(teardrop(40, 76, 22, 30, lean=-8))  # the lick on the left
-    s.poly(teardrop(66, 62, 36, 50, lean=12))
-    s.poly(teardrop(66, 84, 15, 20, lean=4), NIGHT)
+    s.line([*smooth([(70, 18), (74, 40), (96, 66), (90, 96), (64, 108), (38, 96), (32, 70), (44, 50)]), (54, 60),
+            *smooth([(54, 60), (62, 42), (70, 18)])], 9)
+    s.poly(teardrop(64, 84, 13, 17, lean=3))
     return s
 
 
 def salty():
     """A salt shaker tipped over, pouring."""
     s = Stamp()
-    s.pie(44, 28, 84, 68, 180, 360, MUTED)  # the domed cap
-    s.box(44, 46, 84, 53, ink=MUTED)
-    for x, y in ((55, 41), (64, 36), (73, 41)):  # its holes
-        s.disc(x, y, 3.2, NIGHT)
-    s.box(42, 56, 86, 96, radius=10, ink=MUTED)  # body
-    s.turn(135, C, 62, shift=(-12, -12))
-    for x, y in ((88, 86), (79, 100), (99, 101), (91, 114)):  # grains
-        s.disc(x, y, 5.5, MUTED)
+    s.line([(46, 54), (82, 54), (87, 98), (41, 98), (46, 54), *curve((46, 54), (46, 26), (64, 26)),
+            *curve((64, 26), (82, 26), (82, 54))], 8, MUTED)
+    s.disc(64, 40, 4.5, MUTED)
+    s.turn(135, C, 62, shift=(-7, -6))
+    for x, y in ((92, 90), (83, 102), (102, 104), (94, 115)):  # grains
+        s.disc(x, y, 5, MUTED)
     return s
 
 
 def sus():
     """Side-eye: two half-lidded eyes looking away, one brow up."""
     s = Stamp()
-    for cx in (39, 89):
-        s.disc(cx, 70, 21, INK, ry=18)
-        s.box(cx - 24, 50, cx + 24, 63, ink=NIGHT)  # the lid
-        s.disc(cx + 11, 74, 9.5, NIGHT)
-    s.line([(70, 44), (108, 33)], 9, INK)  # the raised brow
-    s.line([(48, 106), (80, 103)], 8, INK)  # unconvinced mouth
+    for cx in (38, 90):
+        s.line([(cx - 19, 62), *curve((cx - 19, 62), (cx - 14, 88), (cx, 88)),
+                *curve((cx, 88), (cx + 14, 88), (cx + 19, 62)), (cx - 19, 62)], 7)
+        s.disc(cx + 8, 71, 8)
+    s.line([(72, 44), (108, 32)], 8)  # the raised brow
+    s.line([(48, 107), (80, 103)], 8)  # unconvinced mouth
     return s
 
 
@@ -262,20 +227,20 @@ def star(cx, cy, r, inner=0.48):
 def hype():
     """Star-struck: stars for eyes and a wide open grin."""
     s = Stamp()
-    for cx in (40, 88):
-        s.poly(star(cx, 46, 20))
-    s.pie(30, 40, 98, 108, 0, 180)
+    for cx in (38, 90):
+        s.poly(star(cx, 45, 20))
+    s.line([(32, 72), (96, 72), *curve((96, 72), (92, 104), (64, 104)), *curve((64, 104), (36, 104), (32, 72))], 9)
     return s
 
 
 def sad():
     """A face with a frown and one tear."""
     s = Stamp()
-    s.line([(22, 46), (50, 34)], 9, MUTED)
-    s.line([(78, 34), (106, 46)], 9, MUTED)
+    s.line([(22, 46), (50, 34)], 8, MUTED)
+    s.line([(78, 34), (106, 46)], 8, MUTED)
     for cx in (40, 88):
-        s.disc(cx, 62, 10, MUTED)
-    s.arc(C, 119, 26, 228, 312, 10, MUTED)
+        s.disc(cx, 62, 8, MUTED)
+    s.arc(C, 119, 26, 228, 312, 9, MUTED)
     s.poly(teardrop(105, 87, 8.5, 14), MUTED)
     return s
 
@@ -283,10 +248,10 @@ def sad():
 def headshot():
     """A crosshair."""
     s = Stamp()
-    s.arc(C, C, 30, 0, 360, 10)
+    s.arc(C, C, 30, 0, 360, 9)
     for dx, dy in ((0, -1), (1, 0), (0, 1), (-1, 0)):
-        s.line([(C + 19 * dx, C + 19 * dy), (C + 50 * dx, C + 50 * dy)], 10)
-    s.disc(C, C, 7)
+        s.line([(C + 20 * dx, C + 20 * dy), (C + 48 * dx, C + 48 * dy)], 9)
+    s.disc(C, C, 6.5)
     return s
 
 
@@ -294,19 +259,18 @@ def lag():
     """Signal bars with only the first one lit."""
     s = Stamp()
     for i in range(4):
-        x, top = 20 + i * 24, 82 - i * 18
-        s.box(x, top, x + 17, 104, radius=4, ink=MUTED)
-        if i:  # the empty ones are outlines
-            s.box(x + 4.5, top + 4.5, x + 12.5, 99.5, radius=1, ink=NIGHT)
+        s.line([(28 + i * 24, 98), (28 + i * 24, 84 - i * 18)], 13, HAIRLINE if i else MUTED)
     return s
 
 
 def touchgrass():
-    """A tuft of grass."""
+    """A tuft of grass in one line: along the ground, up each blade and down again."""
     s = Stamp()
-    s.box(14, 98, 114, 109, radius=5.5)  # the ground
-    for base_x, tip in ((30, (15, 60)), (46, (37, 36)), (64, (69, 20)), (82, (94, 40)), (98, (114, 62))):
-        blade(s, base_x, tip)
+    line = [(16, 102)]
+    for x, tip in ((30, (18, 60)), (49, (42, 34)), (68, (72, 22)), (87, (98, 40)), (106, (114, 64))):
+        knee = tip[1] + (102 - tip[1]) * 0.4
+        line += [*curve((x - 9, 102), (x - 6, knee), tip), *curve(tip, (x + 6, knee), (x + 7, 102))]
+    s.line([*line, (114, 102)], 7)
     return s
 
 
@@ -327,14 +291,27 @@ EMOJI = {
 }
 
 
+def contact_sheet():
+    """The whole set as Discord shows it: 64, 32 and 22 px, on the dark theme and on white."""
+    stamps = [Image.open(OUT / f"{name}.png") for name in EMOJI]
+    sheet = Image.new("RGB", (76 * 10 + 12, 2 * (2 * 76 + 88) + 24), "white")
+    for theme, ground in enumerate(((49, 51, 56), (255, 255, 255))):
+        top = theme * (sheet.height // 2)
+        sheet.paste(ground, (0, top, sheet.width, top + sheet.height // 2))
+        for i, stamp in enumerate(stamps):
+            for size, x, y in ((64, 12 + i % 10 * 76, 12 + i // 10 * 76), (32, 12 + i * 38, 166), (22, 17 + i * 38, 208)):
+                small = stamp.resize((size, size), Image.LANCZOS)
+                sheet.paste(small, (x, top + y), small)
+    sheet.save(OUT.with_name("contact-sheet.png"), optimize=True)
+
+
 def main():
-    if not FONT.exists():
-        sys.exit(f"{FONT} is missing: the lettering needs Bahnschrift, which ships with Windows 10 and 11.")
     OUT.mkdir(exist_ok=True)
     for name, fn in EMOJI.items():
         path = OUT / f"{name}.png"
         fn().finish().save(path, optimize=True)
         print(f"{path.name:<16} {path.stat().st_size:>6} bytes")
+    contact_sheet()
 
 
 if __name__ == "__main__":

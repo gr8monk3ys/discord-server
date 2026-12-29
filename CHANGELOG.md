@@ -26,6 +26,25 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- The Monkey SMP channels' pinned posts and topics (rules, FAQ, commands, founding roster, the forum,
+  the chat channel) and the welcome post's Minecraft line describe Season 1, the free relaunch, from
+  the SMP repo's docs/relaunch: Java and Bedrock, no mods, claims with a golden shovel, hearts, and
+  28 rules with the full rulebook at https://playmonkeysmp.com/guide/rules. They no longer send anyone
+  to the old website, a pass or a modpack. "Free" is tied to Season 1, and Season I's founding roster
+  is marked closed. A test pins it.
+- The server's own art takes the look of the owner's site (owner, 2026-12-22): one pale line on dark
+  green. The icon and the three bot avatars keep their marks and sit at a round table with one open
+  seat. The banner and link preview seat every game at that table with its own seal, a one-stroke
+  drawing of the game's name, and the last seat is yours. All 20 emoji are redrawn as line drawings,
+  with the words in Lorenzo Hand, so `make_emoji.py` no longer needs Windows. `assets/one_line.py`
+  holds the colours, the lettering and the seals. Discord shows none of it until it is uploaded.
+- Front Desk's Monkey SMP replies and status panel no longer send members to a paid pass at the
+  old website, which is gone. They now say how to join is at https://playmonkeysmp.com
+  (`R.JOIN_URL`) and that Season 1 opens on 30 January 2027 with nothing to pay (`R.SEASON_1`), since
+  Season I runs on passes until 23 January. README and the setup guide match.
+- The site says joining is instant (the FAQ, the first screen and `llms.txt`): the server joins as
+  Invite Only instead of Apply to Join (set 2026-12-22), so people from the listings never wait on a mod.
+  A test keeps "a mod approves new members" off the page.
 - The server's L and Front Desk's bell are redrawn as a pair (owner, 2026-12-22: he likes the style
   but the bell and the L looked cheap). Each is one pen line: the L follows the L in his signature,
   and the bell is written with the same loops. The night paper, the green and the ring stay, and the
@@ -140,6 +159,9 @@ All notable changes to this project are recorded here. The format follows
 
 ### Fixed
 
+- Site: Monkey SMP is described as the server that opens with Season 1 (free, Java and Bedrock, no
+  mods) and links to playmonkeysmp.com. The page still sold the retired modded server: a pass,
+  factions of up to four, Java only, at the old address.
 - Anti-raid counts distinct accounts, not joins: one young account joining and leaving four times
   in a minute no longer raises the verification level and pauses invites. Accounts that set off a
   raid count single, not double, for 24 hours: the same few young alts can't close the server

@@ -356,14 +356,30 @@ def test_season_posts_send_questions_to_the_forum_or_a_ticket():
         text = layout.POSTS[key]["description"]
         assert "{#smp-forum}" in text and "{#help}" in text, key
     rules = layout.POSTS["smp-rules"]["description"]
-    assert "https://monkeysmp.lscaturchio.xyz/#rules" in rules
+    assert "https://playmonkeysmp.com/guide/rules" in rules
     cited = re.findall(r"\(([^()]*\d[^()]*)\)$", rules, re.M)
-    numbers = [int(n) for c in cited for n in re.findall(r"(?<![B\d])(\d+)", c)]
-    bans = [int(n) for c in cited for n in re.findall(r"B(\d+)", c)]
-    assert numbers and max(numbers) <= 46 and bans and max(bans) <= 19  # the rulebook's 46 rules, B1-B19
+    numbers = [int(n) for c in cited for n in re.findall(r"\d+", c)]
+    assert numbers and max(numbers) == 28  # Season 1's rulebook has 28 rules and no B list
     roster = layout.POSTS["founding-roster"]["description"]
-    for want in ("Minecraft Java name", "faction", "First come, first listed", "isn't a pass"):
+    for want in ("closed", "no sign-up", "https://playmonkeysmp.com"):
         assert want in roster, want
+
+
+def test_smp_texts_describe_season_1_not_the_paid_modded_season():
+    # Season 1 (docs/relaunch in the SMP repo) is free, Java and Bedrock, no mods; Season I took a pass and a
+    # modpack, and its website is gone. Free is tied to Season 1, since Season I still runs until it ends.
+    texts = [layout.POSTS[k]["description"] for k in SEASON_POSTS.values()]
+    texts += [s.get("topic", "") for c in layout.CATEGORIES for s in c["channels"]
+              if s["name"] in (*SEASON_POSTS, "⛏️・monkey-smp", FORUM)]
+    texts.append(layout.POSTS["welcome"]["description"])
+    joined = "\n".join(texts)
+    for gone in ("monkeysmp.lscaturchio.xyz", "modpack", "Modrinth", "Register a faction", "/trigger",
+                 "/oparties", "Java name"):
+        assert gone not in joined, gone
+    assert "PvP is on everywhere except spawn and the market" in layout.POSTS["smp-rules"]["description"]
+    faq = layout.POSTS["smp-faq"]["description"]
+    assert "Not for Season 1: there's no pass and no whitelist" in faq and "From Season 1, a free" in faq
+    assert "playmonkeysmp.com/guide/commands" in layout.POSTS["smp-commands"]["description"]
 
 
 def _post_guild():

@@ -10,12 +10,10 @@ type sizes: the display cut for the site's plate and the banners, and the small 
 with wider loops, for anything seen at 16 to 64 px (the server list, avatars, browser tabs, emoji).
 """
 
-import random
-
+from one_line import GROUND, LINE, RIM, rim
 from PIL import Image, ImageDraw
 
 GRID = 1024
-NIGHT, PEN, RING = (17, 19, 23), (66, 169, 121), (58, 66, 70)
 
 L = [(318, 352, 20), (400, 372, 34), (520, 346, 36), (640, 268, 30), (692, 206, 30), (668, 170, 34),
      (616, 196, 44), (570, 310, 62), (520, 480, 74), (462, 640, 66), (392, 760, 40), (304, 812, 28),
@@ -95,21 +93,18 @@ def mask(knots, size, fill=1.0, supersample=4):
 
 
 def tile(size, glyph, plain=False):
-    """Night paper with the mask `glyph` on it in pen green, inside the hairline ring, with the
-    site's paper grain. The ring is inset so it survives Discord's circle crop. `plain` leaves out the
-    ring and the grain, which only blur a browser-tab icon."""
+    """Dark green with the mask `glyph` on it in the pen's colour, inside the round table's rim. The
+    rim and its open seat stay inside Discord's circle crop. `plain` leaves them out, because they
+    only blur a browser-tab icon."""
     big, unit = size * 4, size * 4 / GRID
-    frame = Image.new("RGB", (big, big), NIGHT)
+    img = Image.new("RGB", (big, big), GROUND)
     if not plain:
-        box = [88 * unit, 88 * unit, 936 * unit, 936 * unit]
-        ImageDraw.Draw(frame).ellipse(box, outline=RING, width=round(7 * unit))
-    img = frame.resize((size, size), Image.Resampling.LANCZOS)
-    img.paste(PEN, (0, 0), glyph)
-    if plain:
-        return img
-    rng, px = random.Random(7), img.load()
-    for y in range(size):
-        for x in range(size):
-            grain = int((rng.random() - 0.5) * 13)
-            px[x, y] = tuple(max(0, min(255, c + grain)) for c in px[x, y])
+        draw = ImageDraw.Draw(img)
+        r = 9 * unit
+        for line in rim(big / 2, big / 2, 424 * unit, 50 * unit):
+            draw.line(line, fill=RIM, width=round(2 * r), joint="curve")
+            for x, y in line:
+                draw.ellipse((x - r, y - r, x + r, y + r), fill=RIM)
+    img = img.resize((size, size), Image.Resampling.LANCZOS)
+    img.paste(LINE, (0, 0), glyph)
     return img
