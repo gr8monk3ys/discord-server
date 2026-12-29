@@ -146,7 +146,7 @@ otherwise tells the owner to remove it by hand. The record of the clip and your 
 either way, because it is the proof of what you agreed to.
 
 **Monkey SMP (Minecraft).** The Minecraft server belongs to the server owner and runs on the
-same rented server as Front Desk. `/smp link` keeps the Minecraft name you give with your Discord ID and a
+same machine as Front Desk. `/smp link` keeps the Minecraft name you give with your Discord ID and a
 one-time code; it is not sent to the Minecraft server, and Front Desk never changes who may join it (that is a
 pass staff grant). The name becomes your link when you say the code in the game's chat as that player, which
 Front Desk reads in the server log; a claim not proven within 24 hours stops working and is deleted at the next
