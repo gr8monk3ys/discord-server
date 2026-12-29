@@ -36,12 +36,19 @@ def read(name):
     return json.loads((SNAPSHOT / f"{name}.json").read_text(encoding="utf-8"))
 
 
+# Roles layout.py gained after the snapshot was taken (Monkey SMP's closed beta, December 2026).
+ROLES_ADDED_SINCE = ("Beta Tester",)
+CHANNELS_ADDED_SINCE = {"🧪・smp-beta": "04 · monkey smp"}  # name: category
+
+
 def live_server():
     """The server as it was before the cut: its roles, categories, channels and Onboarding."""
     g = LiveGuild()
     for spec in read("roles"):
         if spec["name"] not in ("@everyone", "Front Desk"):
             g.add_role(spec["name"], position=60 if spec["name"] in ("Keeper", "Moderator") else 5, hoist=spec["hoist"])
+    for name in ROLES_ADDED_SINCE:  # a later public_mode.py run makes these; the cut is not about them
+        g.add_role(name, position=5, hoist=False)
     for cat_spec in read("channels")["categories"]:
         hidden = "read_messages" in cat_spec["overwrites"].get("role:@everyone", {}).get("deny", [])
         cat = g.add_category(cat_spec["name"], public_mode.PublicMode(g, False).private_overwrites(
@@ -56,6 +63,8 @@ def live_server():
                                            permissions_for=lambda me: discord.Permissions.all()))
             else:
                 g.add_text(spec["name"], cat)
+    for name, category in CHANNELS_ADDED_SINCE.items():
+        g.add_text(name, next(c for c in g.categories if c.name == category))
     channels = {c.name: c for c in g.channels}
     roles = {r.name: r for r in g.roles}
     ob = read("onboarding")
@@ -114,7 +123,8 @@ def test_the_cut_is_the_one_the_owner_approved():
     assert voice == ["🔊 Lobby", "➕ New Squad", "🎙・stage", "💤 AFK"]
     assert layout.GAME_CHANNELS == {"Minecraft"}
     assert len(layout.GAMES) == 8 and len(MERGED) == 7  # every game is still listed; one has a channel
-    smp = {s["name"] for c in layout.CATEGORIES if c["name"] == "04 · monkey smp" for s in c["channels"]}
+    smp = {s["name"] for c in layout.CATEGORIES if c["name"] == "04 · monkey smp" for s in c["channels"]
+           if not s.get("private_to")}  # the beta testers' channel is private, so Onboarding never opens it
     assert smp & set(layout.ONBOARDING_DEFAULT_CHANNELS) == {"⛏️・monkey-smp"}
     assert smp - {"⛏️・monkey-smp"} <= set(layout.GAME_EXTRA_CHANNELS["Minecraft"])
     public = [r for r in focus_mode.classify() if r["status"] != focus_mode.PRIVATE]
@@ -242,6 +252,20 @@ def test_a_channel_the_layout_still_lists_is_never_hidden(monkeypatch, capsys):
     asyncio.run(public_mode.PublicMode(guild, apply=True).retire_channels())
     assert "! skip    💬・general: the layout still lists it" in capsys.readouterr().out
     assert category_of(guild, "💬・general") == "02 · the lobby" and not channel(guild, "💬・general").edits
+
+
+def test_retiring_the_beta_channel_as_documented_passes_the_cut_checks(monkeypatch, capsys):
+    """docs/MONKEY_SMP_BETA.md step 7: the checks above must still pass once a channel newer than
+    before_cut/ moves from CATEGORIES to RETIRED_CHANNELS."""
+    beta = "🧪・smp-beta"
+    categories = [{**c, "channels": [s for s in c["channels"] if s["name"] != beta]} for c in layout.CATEGORIES]
+    retired = list(dict.fromkeys([*layout.RETIRED_CHANNELS, beta]))
+    monkeypatch.setattr(layout, "CATEGORIES", categories)
+    monkeypatch.setattr(layout, "RETIRED_CHANNELS", retired)
+    monkeypatch.setitem(globals(), "HIDDEN", [*retired, *MERGED_CHANNELS])
+    test_retired_channels_are_named_nowhere_else_and_exist_on_the_server()
+    test_dry_run_prints_every_line_and_changes_nothing(capsys)
+    test_apply_takes_them_off_onboarding_then_hides_them_and_deletes_nothing()
 
 
 def test_the_step_is_safe_on_a_server_with_nothing():

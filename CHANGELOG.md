@@ -8,6 +8,11 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- Monkey SMP Season 1 closed beta: a plain @Beta Tester role and a private 🧪・smp-beta channel at the
+  end of `04 · monkey smp` (testers and staff only), with a pinned welcome post. `public_mode.py`
+  makes both. `docs/MONKEY_SMP_BETA.md` has the announcement, the sign-up questions and the steps,
+  including archiving the channel after the beta and hand steps for the Monkey SMP Discord if the
+  beta runs there.
 - `deploy/home/move.sh` moves everything off the VPS onto the owner's Linux machine (owner, 2026-12-21): a
   checked copy of the whole disk first, then the bot, then Monkey SMP behind playit.gg, with a way back until
   the VPS is cancelled. `deploy/vps/install.sh` now works on Arch. `docs/HOSTING.md` has the steps ("Moving off
