@@ -13,6 +13,15 @@ All notable changes to this project are recorded here. The format follows
   makes both. `docs/MONKEY_SMP_BETA.md` has the announcement, the sign-up questions and the steps,
   including archiving the channel after the beta and hand steps for the Monkey SMP Discord if the
   beta runs there.
+- `deploy/home/move.sh` moves everything off the VPS onto the owner's Linux machine (owner, 2026-12-21): a
+  checked copy of the whole disk first, then the bot, then Monkey SMP behind playit.gg, with a way back until
+  the VPS is cancelled. `deploy/vps/install.sh` now works on Arch. `docs/HOSTING.md` has the steps ("Moving off
+  the VPS"), when the VPS can go, and what a home machine changes.
+- `move.sh rebuild`, for a VPS that is gone before anything was copied: it sets Front Desk up at home from the newest
+  encrypted off-site backup and a new Discord token, and `move.sh rebuild-minecraft` does the same for Monkey SMP from its
+  Cloudflare R2 backup. `docs/HOSTING.md`, "When the VPS is already gone", says what the
+  backups don't have.
+
 - `smpcalendar`, for the Monkey SMP bot only (parked in Front Desk, in `server/smp.env.example`'s
   `LOADED_MODULES`): it reads the season's published calendar (Season 1's `.ics` in the public
   monkey-smp-server repo, or `SMP_CALENDAR_URL`) every 30 minutes and puts each event in Discord's
@@ -22,6 +31,12 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- The Monkey SMP channels' pinned posts and topics (rules, FAQ, commands, founding roster, the forum,
+  the chat channel) and the welcome post's Minecraft line describe Season 1, the free relaunch, from
+  the SMP repo's docs/relaunch: Java and Bedrock, no mods, claims with a golden shovel, hearts, and
+  28 rules with the full rulebook at https://playmonkeysmp.com/guide/rules. They no longer send anyone
+  to the old website, a pass or a modpack. "Free" is tied to Season 1, and Season I's founding roster
+  is marked closed. A test pins it.
 - The server's own art takes the look of the owner's site (owner, 2026-12-22): one pale line on dark
   green. The icon and the three bot avatars keep their marks and sit at a round table with one open
   seat. The banner and link preview seat every game at that table with its own seal, a one-stroke

@@ -1,7 +1,8 @@
 #!/bin/sh
-# Sets Front Desk up on a Linux VPS that already runs Docker (docs/HOSTING.md, "The live VPS").
-# Run as root; safe to run again. It NEVER starts the bot and never enables the timers: starting
-# them is the last step of the cut-over, because two bots must never share one token.
+# Sets Front Desk up on a Linux machine that already runs Docker (docs/HOSTING.md, "The live host"): the
+# owner's own machine (Arch; deploy/home/move.sh runs this) or a VPS (Debian, Ubuntu). Run as root; safe to
+# run again. It NEVER starts the bot and never enables the timers: starting them is the last step of the
+# cut-over, because two bots must never share one token.
 #
 #   sh install.sh [branch]      branch to check out on the first run (default: main)
 #
@@ -10,6 +11,7 @@
 # bot user) owns only bot/data, which the container also writes to, and its own ~/.ssh. Root must
 # not work on files in bot/data directly: a compromised bot could have left symlinks there.
 set -eu
+umask 022   # frontdesk reads the checkout, whatever the caller's umask
 
 ROOT=/srv/front-desk
 REPO=$ROOT/repo
@@ -63,7 +65,10 @@ printf '%s\n' "$github_hosts" | as_bot tee "$ROOT/.ssh/known_hosts" >/dev/null
 # The off-site backup runs as root and pushes with its own key, to its own private repository, so
 # this key can't reach the code and frontdesk's can't reach the backups. See docs/HOSTING.md,
 # "Off-site backups"; the settings file is written by hand.
-command -v age >/dev/null || apt-get install -y --no-install-recommends age
+if ! command -v age >/dev/null; then
+    command -v apt-get >/dev/null || { echo "Install age first (on Arch: pacman -S age), then run this again." >&2; exit 1; }
+    apt-get install -y --no-install-recommends age
+fi
 install -d -o root -g root -m 700 "$BACKUP_CONF"
 if [ ! -f "$BACKUP_CONF/id_ed25519" ]; then
     ssh-keygen -q -t ed25519 -N '' -C "front-desk-backup" -f "$BACKUP_CONF/id_ed25519"

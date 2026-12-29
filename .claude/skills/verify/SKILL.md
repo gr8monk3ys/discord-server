@@ -29,4 +29,4 @@ The site is the only part of this repo that is safe to boot locally. It needs no
 
 4. Stop it: `pkill -f '[n]ext dev -p 3131'` (the brackets stop pkill matching its own shell). `next dev` writes an untracked `site/AGENTS.md`; delete it.
 
-Do not start the bot (`bot/main.py`, `run_bot.bat`, the Docker image) to verify anything: it needs the live `DISCORD_TOKEN` and a second copy with that token breaks the one on the VPS. Bot and server-script changes are verified by their test suites (`./scripts/verify`, then `make check`); the server scripts dry-run unless given `--apply`, but still need the token.
+Do not start the bot (`bot/main.py`, `run_bot.bat`, the Docker image) to verify anything: it needs the live `DISCORD_TOKEN` and a second copy with that token breaks the live one. Bot and server-script changes are verified by their test suites (`./scripts/verify`, then `make check`); the server scripts dry-run unless given `--apply`, but still need the token.
