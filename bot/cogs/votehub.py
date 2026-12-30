@@ -3,11 +3,10 @@ the member's own bump count and when the next bump is ready, discord.me, top.gg 
 soon" until logic.votehub.TOPGG_URL is set) and the short share link.
 
 Weekly bump thanks: Sundays 17:00 local the top three Disboard bumpers of the past
-week are thanked in the bot-commands channel and paid 300/200/100 coins (ledger refs
-support:WEEK:PLACE, so a retry or restart never pays twice). Nobody bumped = no post.
+week are thanked in the bot-commands channel, with no coins: Disboard's guidelines ban
+rewarding members for bumping (logic/votehub.py). Nobody bumped = no post.
 (It was called "Supporter thanks" until the Supporter tier arrived; only the wording
-changed, so the job, ledger reason and refs still say "support".)
-Accounts younger than MIN_ACCOUNT_DAYS are thanked without coins.
+changed, so the job still says "support".)
 
 Nothing is stored here: bumps are read from the growth cog's `bumps` table and its pending
 reminder time (meta key cogs.growth.BUMP_DUE_KEY). No privileged intents."""
@@ -21,7 +20,6 @@ from discord import app_commands
 from discord.ext import commands, tasks
 
 import config
-import economy
 import jobs
 import style
 from cogs.growth import BUMP_DUE_KEY, WINDOW
@@ -109,7 +107,7 @@ class VoteHub(commands.Cog):
         channel = config.match_by_name(guild.text_channels, config.BOT_COMMANDS_CHANNEL) if guild else None
         embed = style.embed(title="Support the server",
                             description="A minute of your time puts the server in front of more players.\n"
-                                        + V.rewards_text(),
+                                        + V.thanks_note(),
                             footer=style.label("vote", "thanks for helping"))
         embed.add_field(name="Disboard", inline=False,
                         value=V.disboard_text(channel.mention if channel else None, await self.ready_at(), t,
@@ -140,17 +138,16 @@ class VoteHub(commands.Cog):
 
     @never_raise
     async def run_support(self) -> bool:
-        """Thank and pay last week's bumpers once (the first run only marks the week done).
+        """Thank last week's bumpers once (the first run only marks the week done).
         True when the week was handled now."""
-        # Marked done only after it worked: no channel yet or an error retries on the next tick
-        # (the refs keep a retry from paying twice).
+        # Marked done only after it worked: no channel yet or an error retries on the next tick.
         return await jobs.run_due(self.db, V.SUPPORT_JOB, self.tz, now, self.post_support)
 
     async def podium(self, period) -> list[V.Place]:
         rows = await self.db.fetchall(
             "SELECT user_id, COUNT(*) AS n, MAX(at) AS last FROM bumps WHERE at >= ? AND at < ? GROUP BY user_id",
             (period.window_start, period.window_end))
-        return V.places([(r["user_id"], r["n"], r["last"]) for r in rows], period.scheduled_at)
+        return V.places([(r["user_id"], r["n"], r["last"]) for r in rows])
 
     def warn_once(self, period, why: str) -> None:
         if period.key not in self.warned:
@@ -168,11 +165,6 @@ class VoteHub(commands.Cog):
         if channel is None:
             self.warn_once(period, f"no {config.BOT_COMMANDS_CHANNEL} channel yet")
             return False
-        t = now()
-        async with self.db.transaction() as tx:
-            for p in podium:
-                if p.coins:
-                    await economy.apply_tx(tx, p.user_id, p.coins, V.REASON, t, V.ref(period.key, p.rank))
         embed = style.embed(title=f"Bump thanks · {V.week_of(period.key)}", description=V.thanks_text(podium),
                             footer=style.label("bump thanks", "top Disboard bumpers of the week"))
         try:

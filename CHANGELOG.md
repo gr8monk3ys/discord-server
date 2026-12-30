@@ -31,6 +31,9 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- The weekly bump thanks no longer pays coins. Disboard's guidelines say "You may not reward or force
+  users to do actions in DISBOARD", and a listing that breaks them can be removed. The week's top 3
+  bumpers are still thanked in 🤖・bot-commands, and `/vote` says there is no prize and why. A test pins it.
 - The Monkey SMP channels' pinned posts and topics (rules, FAQ, commands, founding roster, the forum,
   the chat channel) and the welcome post's Minecraft line describe Season 1, the free relaunch, from
   the SMP repo's docs/relaunch: Java and Bedrock, no mods, claims with a golden shovel, hearts, and

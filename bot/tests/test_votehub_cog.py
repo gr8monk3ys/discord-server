@@ -173,7 +173,8 @@ def test_vote_is_ephemeral_and_lists_every_place(monkeypatch):
         assert "Ready now." in fields["Disboard"] and "haven't bumped yet" in fields["Disboard"]
         assert V.DISCORD_ME_URL in fields["discord.me"]
         assert V.SHARE_URL in fields["Share"]
-        assert "300/200/100" in call["embed"].description
+        assert "coin" not in call["embed"].description.lower()  # Disboard bans rewards for bumping
+        assert "Disboard doesn't allow prizes" in call["embed"].description
         urls = [item.url for item in call["view"].children]
         assert V.DISCORD_ME_URL in urls and V.SHARE_URL in urls
         assert all(u.startswith("https://") for u in urls)
@@ -247,7 +248,7 @@ def test_first_run_only_marks_the_week_done(monkeypatch):
     with_env(go, monkeypatch)
 
 
-def test_thanks_top_three_and_pays_with_refs(monkeypatch):
+def test_thanks_top_three_and_pays_nothing(monkeypatch):
     async def go(env):
         await env.seen(PREV)
         await env.bump(A, SUNDAY - 3 * DAY, times=2)
@@ -267,19 +268,18 @@ def test_thanks_top_three_and_pays_with_refs(monkeypatch):
         assert "supporter" not in shown and "bump thanks" in msg["embed"].footer.text.lower()
         assert text.index(f"<@{B}>") < text.index(f"<@{A}>") < text.index(f"<@{C}>")
         assert f"<@{D}>" not in text
-        assert "4 bumps · +300 coins" in text and "2 bumps · +200 coins" in text and "1 bump · +100 coins" in text
-        assert await env.ledger() == [(B, 300, "support", "support:2026-W41:1"),
-                                      (A, 200, "support", "support:2026-W41:2"),
-                                      (C, 100, "support", "support:2026-W41:3")]
-        assert (await env.balance(B), await env.balance(A), await env.balance(C), await env.balance(D)) == (300, 200, 100, 0)
+        assert "4 bumps" in text and "2 bumps" in text and "1 bump" in text and "coin" not in text.lower()
+        # Disboard's guidelines: "You may not reward or force users to do actions in DISBOARD"
+        assert await env.ledger() == []
+        assert (await env.balance(B), await env.balance(A), await env.balance(C), await env.balance(D)) == (0, 0, 0, 0)
         assert KEY in await env.done()
         # the next ticks do nothing
         assert await env.cog.run_support() is False
-        assert len(env.guild.botcmd.sent) == 1 and len(await env.ledger()) == 3
+        assert len(env.guild.botcmd.sent) == 1 and await env.ledger() == []
     with_env(go, monkeypatch)
 
 
-def test_fresh_accounts_are_thanked_but_not_paid(monkeypatch):
+def test_new_accounts_are_thanked_like_anyone_and_nobody_is_paid(monkeypatch):
     async def go(env):
         alt = young(7)
         await env.seen(PREV)
@@ -287,9 +287,8 @@ def test_fresh_accounts_are_thanked_but_not_paid(monkeypatch):
         await env.bump(A, SUNDAY - DAY)
         assert await env.cog.run_support() is True
         text = env.guild.botcmd.sent[0]["embed"].description
-        assert f"<@{alt}>  3 bumps · coins need a" in text
-        assert await env.ledger() == [(A, 200, "support", "support:2026-W41:2")]
-        assert await env.balance(alt) == 0
+        assert f"<@{alt}>  3 bumps" in text and f"<@{A}>  1 bump" in text
+        assert await env.ledger() == []
     with_env(go, monkeypatch)
 
 
@@ -312,11 +311,11 @@ def test_no_bot_channel_waits_and_pays_nothing_yet(monkeypatch):
         assert await env.ledger() == [] and KEY not in await env.done()
         env.guild.text_channels.append(env.guild.botcmd)
         assert await env.cog.run_support() is True
-        assert len(env.guild.botcmd.sent) == 1 and await env.balance(A) == 300
+        assert len(env.guild.botcmd.sent) == 1 and await env.ledger() == []
     with_env(go, monkeypatch)
 
 
-def test_failed_post_retries_without_paying_twice(monkeypatch):
+def test_failed_post_retries_and_posts_once(monkeypatch):
     async def go(env):
         await env.seen(PREV)
         await env.bump(A, SUNDAY - DAY)
@@ -330,8 +329,8 @@ def test_failed_post_retries_without_paying_twice(monkeypatch):
         env.t = SUNDAY + 10 * 60
         assert await env.cog.run_support() is True
         assert len(env.guild.botcmd.sent) == 1
-        assert "+300 coins" in env.guild.botcmd.sent[0]["embed"].description
-        assert await env.ledger() == [(A, 300, "support", "support:2026-W41:1")]
+        assert f"<@{A}>  1 bump" in env.guild.botcmd.sent[0]["embed"].description
+        assert await env.ledger() == []
     with_env(go, monkeypatch)
 
 
