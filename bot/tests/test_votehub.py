@@ -6,7 +6,6 @@ from zoneinfo import ZoneInfo
 import discord
 
 from logic import votehub as V
-from logic.quests import MIN_ACCOUNT_DAYS
 from logic.schedule import latest_due
 
 TZ = ZoneInfo("America/Los_Angeles")
@@ -27,7 +26,8 @@ def test_urls_are_the_documented_ones():
     assert V.SHARE_URL == "https://discord.lscaturchio.xyz/join"
     assert V.TOPGG_URL == "" or V.link_url(V.TOPGG_URL)
     assert "discord.gg" not in V.SHARE_URL  # the invite code lives only in site/src/data/site-config.json
-    assert V.REWARDS == (300, 200, 100)
+    assert V.PODIUM == 3
+    assert not hasattr(V, "REWARDS")  # Disboard bans rewards for bumping
 
 
 def test_link_url_accepts_only_plain_https():
@@ -72,7 +72,8 @@ def test_disboard_text_shows_where_when_and_my_counts():
 def test_other_rows():
     assert V.DISCORD_ME_URL in V.discord_me_text()
     assert f"<{V.SHARE_URL}>" in V.share_text()  # no preview embed
-    assert "300/200/100" in V.rewards_text() and str(MIN_ACCOUNT_DAYS) in V.rewards_text()
+    note = V.thanks_note()
+    assert "top 3" in note and "Disboard doesn't allow prizes" in note and "coin" not in note.lower()
 
 
 def test_plural():
@@ -86,20 +87,19 @@ def test_rank_bumpers_orders_by_count_then_first_there_then_id():
     assert V.rank_bumpers([]) == []
 
 
-def test_places_pay_only_established_accounts():
+def test_places_rank_the_top_three_with_no_prize():
     a, b, c = old(1), young(2), old(3)
-    podium = V.places([(a, 3, 10), (b, 2, 10), (c, 1, 10)], NOW)
-    assert [(p.rank, p.user_id, p.bumps, p.coins) for p in podium] == [(1, a, 3, 300), (2, b, 2, 0), (3, c, 1, 100)]
-    assert V.places([], NOW) == []
-    assert len(V.places([(old(i), 1, i) for i in range(1, 9)], NOW)) == 3
+    podium = V.places([(a, 3, 10), (b, 2, 10), (c, 1, 10)])
+    assert [(p.rank, p.user_id, p.bumps) for p in podium] == [(1, a, 3), (2, b, 2), (3, c, 1)]
+    assert not hasattr(podium[0], "coins")
+    assert V.places([]) == []
+    assert len(V.places([(old(i), 1, i) for i in range(1, 9)])) == 3
 
 
-def test_ref_is_support_week_place():
+def test_week_of_the_support_job():
     period = latest_due(V.SUPPORT_JOB, NOW, TZ)
     assert period.key == "support:2026-W41" and period.scheduled_at == NOW
     assert V.week_of(period.key) == "2026-W41"
-    assert V.ref(period.key, 1) == "support:2026-W41:1"
-    assert V.ref(period.key, 3) == "support:2026-W41:3"
 
 
 def test_job_is_sundays_at_five():
@@ -109,7 +109,7 @@ def test_job_is_sundays_at_five():
 
 
 def test_thanks_text():
-    text = V.thanks_text([V.Place(1, 11, 4, 300), V.Place(2, 12, 1, 0)])
-    assert "🥇 <@11>  4 bumps · +300 coins" in text
-    assert f"🥈 <@12>  1 bump · coins need a {MIN_ACCOUNT_DAYS}+ day old account" in text
+    text = V.thanks_text([V.Place(1, 11, 4), V.Place(2, 12, 1)])
+    assert "🥇 <@11>  4 bumps" in text and "🥈 <@12>  1 bump" in text
+    assert "coin" not in text.lower()
     assert "🥉" not in text and "`/vote`" in text

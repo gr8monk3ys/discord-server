@@ -42,11 +42,11 @@ def test_every_ledger_reason_in_the_code_has_a_label():
     from pathlib import Path
 
     from logic import challenges, clipcast, crew, forums, houses, monkey, quests, recap, seasonal, supporter
-    from logic import vibes, votehub, wordgame
+    from logic import vibes, wordgame
     constants = {challenges.REASON, clipcast.REASON, crew.REASON, forums.REASON, houses.REASON, quests.REASON,
                  monkey.REASON, recap.CONTEST_REASON, seasonal.REASON, S.SHOP_REASON, S.SEASON_REASON,
                  S.RAFFLE_REASON, supporter.STIPEND_REASON, vibes.BOOST_REASON, vibes.STIPEND_REASON,
-                 vibes.MOTM_REASON, votehub.REASON, wordgame.REASON}
+                 vibes.MOTM_REASON, wordgame.REASON}
     assert {"housecup", "forum_post", "realms", "crew", "supporterstipend", "clipcast"} <= constants
     literals = set()
     call = re.compile(r"economy\.(?:apply|apply_tx|transfer|transfer_tx)\((?:[^,()]+,\s*){3}\"([a-z_]+)\"")
@@ -56,7 +56,8 @@ def test_every_ledger_reason_in_the_code_has_a_label():
     for reason in sorted(constants | literals):
         assert ES.label(reason) != reason, reason
     assert len(set(ES.LABELS.values())) == len(ES.LABELS)  # no two reasons share a label
-    assert ES.label(votehub.REASON) == "Bump thanks" and ES.label(supporter.STIPEND_REASON).startswith("Supporter")
+    # "support" is no longer paid (Disboard bans rewards for bumping), but old ledger rows keep its label
+    assert ES.label("support") == "Bump thanks" and ES.label(supporter.STIPEND_REASON).startswith("Supporter")
 
 
 def test_flow_lines_and_pct():
